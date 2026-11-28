@@ -67,7 +67,11 @@ export function HomePage() {
 
   const today = isoDay(now)
   const photo = usePhotoReward(kid?.id, now)
-  const days = daysAround(now, week)
+  // A phone in portrait shows one day still to come instead of three: today sits lower, and the
+  // start button right below the next day.
+  const phonePortrait =
+    forestSize.width > 0 && forestSize.width < 600 && forestSize.height > forestSize.width
+  const days = daysAround(now, week, phonePortrait ? 5 : 7)
   const season = seasonFor(days[3] ?? now)
   const ground = GROUND[season][dark ? 'dark' : 'light'][1]
   useThemeColor(SKY[light][0], ground)
@@ -117,8 +121,9 @@ export function HomePage() {
         />
 
         {/* Top of the sky: the buttons row, and below it the start button. The row stays clear of
-            the dark shade iPadOS draws behind the status bar. */}
-        <div className="absolute inset-x-0 top-0 flex flex-col gap-3 pt-[max(1.25rem,calc(var(--safe-top)+1rem))] pl-[max(0.75rem,var(--safe-left))] pr-[max(0.75rem,var(--safe-right))]">
+            the dark shade iPadOS draws behind the status bar; on a phone in portrait it sits a bit
+            higher, in the sky, with the tops of the trees just behind it. */}
+        <div className="absolute inset-x-0 top-0 flex flex-col gap-3 pt-[max(1.25rem,calc(var(--safe-top)+1rem))] [@media(display-mode:standalone)_and_(orientation:portrait)_and_(max-width:600px)]:pt-[max(3.25rem,calc(var(--safe-top)-1.5rem))] pl-[max(0.75rem,var(--safe-left))] pr-[max(0.75rem,var(--safe-right))]">
           <div className="flex items-start justify-between gap-2">
             {/* min-w-0: names shrink first, so the parents' gear always stays on screen */}
             <div className="flex min-w-0 flex-1 flex-wrap gap-2">

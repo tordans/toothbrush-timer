@@ -170,6 +170,9 @@ const PORTRAIT: Layout = {
   ],
 }
 
+/** Space below the last day for its sign and the start button, in the portrait forest. */
+const PHONE_BUTTON_ROOM = 330
+
 /** Width / height below which the vertical (portrait) forest is used. */
 const PORTRAIT_BELOW = 1.3
 
@@ -178,8 +181,10 @@ const PORTRAIT_BELOW = 1.3
  * - landscape: narrower screens get a narrower forest, x positions are squeezed;
  * - portrait: wider screens get a shorter forest, y positions below the horizon are squeezed.
  * Very wide or very tall screens keep the base size and are cropped a little (sky, sides).
+ * Fewer than seven days (phones in portrait) spread out further, from a little lower down to
+ * above the start button at the bottom.
  */
-function fitLayout(portrait: boolean, aspect: number): Layout {
+function fitLayout(portrait: boolean, aspect: number, count: number): Layout {
   if (portrait) {
     const base = PORTRAIT
     const h = Math.min(base.h, Math.max(900, base.w / aspect))
@@ -195,11 +200,20 @@ function fitLayout(portrait: boolean, aspect: number): Layout {
     const fx = w / base.w
     const onPath = <T extends Pt>(p: T): T => ({ ...p, x: p.x - dx, y: y(p.y) })
     const spread = <T extends Pt>(p: T): T => ({ ...p, x: p.x * fx, y: y(p.y) })
+    const first = 400
+    const last = h - PHONE_BUTTON_ROOM
+    const stations =
+      count < base.stations.length
+        ? base.stations.slice(0, count).map((p, i) => ({
+            x: p.x - dx,
+            y: first + ((last - first) * i) / Math.max(1, count - 1),
+          }))
+        : base.stations.map(onPath)
     return {
       ...base,
       w,
       h,
-      stations: base.stations.map(onPath),
+      stations,
       grow: base.grow.map(spread),
       front: base.front.map(spread),
       back: base.back.map((t) => ({ ...t, x: t.x * fx })),
@@ -266,7 +280,7 @@ export function ForestWeek({
 }: Props) {
   const id = useId().replace(/:/g, '')
   const portrait = aspect < PORTRAIT_BELOW
-  const L = fitLayout(portrait, aspect)
+  const L = fitLayout(portrait, aspect, days.length)
   const segments = smoothSegments([L.pathStart, ...L.stations, L.pathEnd])
   const path = `M${L.pathStart.x} ${L.pathStart.y} ${segments.join(' ')}`
   // The part of the path up to today is darker: there you have already been.

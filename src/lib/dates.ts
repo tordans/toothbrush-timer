@@ -23,10 +23,13 @@ export function slotForTime(date: Date): Slot {
   return date.getHours() < 15 ? 'morning' : 'evening'
 }
 
-/** Seven days with `date` in the middle (three before, three after), shifted by `offset` weeks. */
-export function daysAround(date: Date, offset = 0): Date[] {
-  const first = addDays(date, offset * 7 - 3)
-  return Array.from({ length: 7 }, (_, i) => addDays(first, i))
+/**
+ * `count` days with `date` as the fourth (three before it), shifted by `offset` pages of `count`
+ * days. Seven days put `date` in the middle; phones show five (one day still to come).
+ */
+export function daysAround(date: Date, offset = 0, count = 7): Date[] {
+  const first = addDays(date, offset * count - 3)
+  return Array.from({ length: count }, (_, i) => addDays(first, i))
 }
 
 /** The Monday of the week of `date`, `YYYY-MM-DD`: the key of a week's reward photo. */
