@@ -132,6 +132,12 @@ updates:
     cooldown:
       default-days: 5
     open-pull-requests-limit: 1
+    ignore:
+      # The API tests must run on the production PHP version (all-inkl runs 8.5, see
+      # docs/central-storage.md). Remove this once the web space is switched to PHP 8.6.
+      - dependency-name: 'php'
+        versions:
+          - '8.6*'
     groups:
       php-image:
         patterns:
