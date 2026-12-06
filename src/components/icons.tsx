@@ -37,6 +37,23 @@ export const StarIcon = ({ className }: P) => (
   </svg>
 )
 
+export const ToothbrushIcon = ({ className }: P) => (
+  <svg {...base} className={className}>
+    <path d="M4 20 13 11" strokeWidth={3} />
+    <rect x="12" y="4.5" width="9" height="6" rx="2.5" transform="rotate(-45 16.5 7.5)" />
+    <path d="m14.5 5.5-1.5-1.5m3.5-.5L15 2m-2.5 5.5L11 6" strokeWidth={1.8} />
+  </svg>
+)
+
+/** A floss pick: handle and fork with the thread between the two tips. */
+export const FlossIcon = ({ className }: P) => (
+  <svg {...base} className={className}>
+    <path d="M12 22v-9" strokeWidth={3} />
+    <path d="M12 13 7 5m5 8 5-8" />
+    <path d="M7 5h10" strokeWidth={1.4} />
+  </svg>
+)
+
 export const PlayIcon = ({ className }: P) => (
   <svg {...base} className={className}>
     <path d="M7 4.5v15l12-7.5Z" fill="currentColor" />

@@ -4,11 +4,13 @@ import { useEffect, useEffectEvent, useRef, useState } from 'react'
 import { twMerge } from 'tailwind-merge'
 import {
   CloseIcon,
+  FlossIcon,
   MusicIcon,
   MusicOffIcon,
   PauseIcon,
   PlayIcon,
   StarIcon,
+  ToothbrushIcon,
 } from '@/components/icons'
 import { Button, Card } from '@/components/ui'
 import { familyStore, useFamily, useFamilyActions } from '@/features/family/family-store'
@@ -265,6 +267,7 @@ export function BrushPage() {
               sectionIndex={position.sectionIndex}
               sectionProgress={position.sectionProgress}
               switching={position.switching}
+              floss={flossing}
             />
             {/* The animal sits at the corner being brushed and walks on during the break. */}
             <div
@@ -439,32 +442,32 @@ function FlossText({
   const ready = phase === 'ready'
   return (
     <div className={layer(active)}>
-      <p className={TOP_LINE}>
-        {ready
-          ? 'Leg die Zahnbürste weg und hol deinen Zahnseide-Bogen.'
-          : phase === 'paused'
-            ? 'Pause'
-            : 'Zahnseide · ganz langsam, Lücke für Lücke'}
-      </p>
-      <h1 className="text-4xl font-extrabold sm:text-5xl">
-        {ready ? 'Jetzt die Zahnseide.' : label}
-      </h1>
-      {ready && (
-        <p className="max-w-md text-lg font-semibold opacity-85">
-          In jeder Ecke die Lücken zwischen den hinteren Zähnen. Vorsichtig, das Zahnfleisch soll
-          nicht wehtun.
-        </p>
-      )}
+      {/* Swap the brush for the floss pick: a picture, the child does not need to read. */}
+      <div
+        className={twMerge(TOP_LINE, 'flex-row items-end gap-3 opacity-100')}
+        aria-label={ready ? 'Zahnbürste weg, Zahnseide holen' : undefined}
+      >
+        {ready ? (
+          <>
+            <ToothbrushIcon className="h-10 w-10 -rotate-12 opacity-50" />
+            <span className="text-3xl font-extrabold opacity-60">→</span>
+            <FlossIcon className="h-12 w-12 animate-bob text-[#7cc4f2]" />
+          </>
+        ) : (
+          <span className="opacity-75">{phase === 'paused' ? 'Pause' : 'Ganz langsam'}</span>
+        )}
+      </div>
+      <h1 className="text-4xl font-extrabold sm:text-5xl">{ready ? 'Zahnseide!' : label}</h1>
       <Button
         size="xl"
         variant={phase === 'running' ? 'secondary' : 'primary'}
         onClick={phase === 'running' ? onPause : onStart}
       >
         {phase === 'running' ? <PauseIcon className="h-8 w-8" /> : <PlayIcon className="h-8 w-8" />}
-        {ready ? 'Los geht’s' : phase === 'running' ? 'Pause' : 'Weiter'}
+        {ready ? 'Los' : phase === 'running' ? 'Pause' : 'Weiter'}
       </Button>
       <button type="button" onClick={onSkip} className={QUIET_LINK}>
-        Heute keine Zahnseide
+        {ready ? 'Heute nicht' : 'Aufhören'}
       </button>
     </div>
   )
@@ -509,16 +512,16 @@ function DoneText({
         style={title.style}
       >
         Fertig!
+        {floss === 'done' && (
+          <StarIcon className="ml-2 inline h-[0.9em] w-[0.9em] animate-wave align-[-0.1em] text-sun" />
+        )}
       </h1>
       <p
         className={twMerge('max-w-md text-xl font-semibold opacity-85 md:text-2xl', text.className)}
         style={text.style}
       >
         {floss === 'done' ? (
-          <>
-            Zahnseide geschafft. Heute Abend gibt es ein Sternchen{' '}
-            <StarIcon className="inline h-6 w-6 align-[-0.15em] text-sun" />
-          </>
+          'Sauber bis in jede Lücke.'
         ) : (
           <>
             Alle vier Ecken sind sauber.{' '}
@@ -535,7 +538,8 @@ function DoneText({
           style={actions.style}
         >
           <Button size="lg" className="text-2xl" onClick={onFloss}>
-            Jetzt Zahnseide
+            <FlossIcon className="h-7 w-7" />
+            Zahnseide
           </Button>
           <button type="button" onClick={onSkipFloss} className={QUIET_LINK}>
             Heute nicht

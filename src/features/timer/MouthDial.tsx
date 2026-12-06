@@ -7,6 +7,8 @@ type Props = {
   sectionProgress: number
   /** Short break before `sectionIndex`. */
   switching: boolean
+  /** Dental floss: a floss pick walks through the gaps between the back teeth of each corner. */
+  floss?: boolean
 }
 
 const CX = 100
@@ -53,7 +55,7 @@ function arcPath(from: number, to: number) {
  * The mouth inside a ring. The ring is split into the four corners; the segment of the corner
  * being brushed fills up, next to the shining teeth.
  */
-export function MouthDial({ sectionIndex, sectionProgress, switching }: Props) {
+export function MouthDial({ sectionIndex, sectionProgress, switching, floss }: Props) {
   return (
     <svg viewBox="0 0 200 200" className="h-full w-full" aria-hidden="true">
       <circle cx="100" cy="100" r={RING_R} fill="#fffaf0" opacity="0.92" />
@@ -127,10 +129,30 @@ export function MouthDial({ sectionIndex, sectionProgress, switching }: Props) {
                 strokeWidth={active || next ? 2.5 : 1.2}
               />
             ))}
-            {done && <Sparkle {...sparkleSpot(section.jaw, section.side)} />}
+            {done && !floss && <Sparkle {...sparkleSpot(section.jaw, section.side)} />}
           </g>
         )
       })}
+      {floss &&
+        SECTIONS.map((section, i) =>
+          backGaps(section.id).map((gap, k, all) => {
+            const at = i === sectionIndex && !switching ? sectionProgress * all.length : 0
+            if (i < sectionIndex || (i === sectionIndex && at >= k + 1))
+              return <Sparkle key={`${i}-${k}`} x={gap.x} y={gap.y} size={0.6} />
+            if (i === sectionIndex && !switching && at >= k)
+              return <FlossPick key={`${i}-${k}`} {...gap} />
+            return (
+              <circle
+                key={`${i}-${k}`}
+                cx={gap.x}
+                cy={gap.y}
+                r="2.2"
+                fill="#c9a77f"
+                opacity="0.7"
+              />
+            )
+          }),
+        )}
     </svg>
   )
 }
@@ -139,11 +161,48 @@ function sparkleSpot(jaw: 'top' | 'bottom', side: 'left' | 'right') {
   return { x: side === 'left' ? 40 : 160, y: jaw === 'top' ? 40 : 170 }
 }
 
-function Sparkle({ x, y }: { x: number; y: number }) {
+function Sparkle({ x, y, size = 1 }: { x: number; y: number; size?: number }) {
   return (
     <path
-      d={`M${x} ${y - 9} L${x + 2.5} ${y - 2.5} L${x + 9} ${y} L${x + 2.5} ${y + 2.5} L${x} ${y + 9} L${x - 2.5} ${y + 2.5} L${x - 9} ${y} L${x - 2.5} ${y - 2.5} Z`}
+      d="M0 -9 L2.5 -2.5 L9 0 L2.5 2.5 L0 9 L-2.5 2.5 L-9 0 L-2.5 -2.5 Z"
+      transform={`translate(${x} ${y}) scale(${size})`}
       fill="#f6c94c"
     />
+  )
+}
+
+/**
+ * The two gaps between the three back teeth of a corner (the teeth nearest the sides of the
+ * mouth): the ones a child flosses. The front teeth of children have room between them.
+ */
+function backGaps(id: (typeof SECTIONS)[number]['id']) {
+  const all = QUADRANT_TEETH[id]
+  const back = all
+    .map((t, i) => ({ ...t, i }))
+    .sort((a, b) => Math.abs(b.x - CX) - Math.abs(a.x - CX))
+    .slice(0, 3)
+    .sort((a, b) => a.i - b.i)
+  return back.slice(1).map((t, k) => {
+    const prev = back[k]!
+    return { x: (t.x + prev.x) / 2, y: (t.y + prev.y) / 2, angle: (t.angle + prev.angle) / 2 }
+  })
+}
+
+/** A floss pick sitting in a gap, wiggling gently up and down. */
+function FlossPick({ x, y, angle }: { x: number; y: number; angle: number }) {
+  return (
+    <g transform={`translate(${x} ${y}) rotate(${angle + 180}) scale(1.4)`}>
+      <g className="animate-floss">
+        <path d="M-6 -4 L6 -4" stroke="#5fb0e6" strokeWidth="1.5" />
+        <path
+          d="M-6 -4 L-3 6 L0 8 L3 6 L6 -4 M0 8 L0 22"
+          fill="none"
+          stroke="#3d8fd1"
+          strokeWidth="3"
+          strokeLinecap="round"
+          strokeLinejoin="round"
+        />
+      </g>
+    </g>
   )
 }

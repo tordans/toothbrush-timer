@@ -47,6 +47,10 @@ export default {
           '0%, 100%': { transform: 'translateY(0)' },
           '50%': { transform: 'translateY(-6px)' },
         },
+        floss: {
+          '0%, 100%': { transform: 'translateY(0)' },
+          '50%': { transform: 'translateY(-3px)' },
+        },
         glow: {
           '0%, 100%': { opacity: '0.55' },
           '50%': { opacity: '1' },
@@ -177,6 +181,7 @@ export default {
         bob: 'bob 3s ease-in-out infinite',
         scrub: 'scrub 0.35s ease-in-out infinite',
         glow: 'glow 3s ease-in-out infinite',
+        floss: 'floss 0.9s ease-in-out infinite',
         blink: 'blink 0.8s ease-in-out infinite',
         wave: 'wave 0.6s ease-in-out infinite',
         pop: 'pop 0.7s ease-out both',
