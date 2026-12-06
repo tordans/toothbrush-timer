@@ -21,6 +21,8 @@ const kidSchema = z.object({
   animal: animalSchema,
   /** Missing in data from before this setting existed: counts as electric. */
   toothbrush: toothbrushSchema.optional(),
+  /** Dental floss after brushing in the evening. Missing means on. */
+  floss: z.boolean().optional(),
   createdAt: z.string(),
   updatedAt: z.string(),
   deleted: z.boolean().optional(),
@@ -37,6 +39,8 @@ const brushingSchema = z.object({
   /** Seconds actually brushed; 0 for a parent's manual entry. */
   seconds: z.number().int().min(0),
   source: z.enum(['timer', 'manual']),
+  /** Evening only: the child used dental floss after this brushing. */
+  flossed: z.boolean().optional(),
   updatedAt: z.string(),
   deleted: z.boolean().optional(),
 })

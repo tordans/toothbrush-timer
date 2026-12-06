@@ -32,15 +32,17 @@ type FamilyStore = {
   syncStatus: SyncStatus
   lastSyncedAt: string | null
   actions: {
-    addKid: (name: string, animal: Animal, toothbrush: Toothbrush) => string
+    addKid: (name: string, animal: Animal, toothbrush: Toothbrush, floss?: boolean) => string
     updateKid: (
       id: string,
-      patch: { name?: string; animal?: Animal; toothbrush?: Toothbrush },
+      patch: { name?: string; animal?: Animal; toothbrush?: Toothbrush; floss?: boolean },
     ) => void
     deleteKid: (id: string) => void
     setActiveKid: (id: string) => void
     recordBrushing: (input: { kidId: string; date: string; slot: Slot; seconds: number }) => void
     setBrushed: (kidId: string, date: string, slot: Slot, brushed: boolean) => void
+    /** Marks the latest evening brushing of `date` as followed by dental floss. */
+    recordFlossing: (kidId: string, date: string) => void
     updateSettings: (patch: Partial<Omit<Settings, 'updatedAt'>>) => void
     /**
      * Uncovers fields of the week's photo for one child. The first call of a week also fixes
@@ -77,14 +79,14 @@ const useFamilyStore = create<FamilyStore>()(
         syncStatus: 'local',
         lastSyncedAt: null,
         actions: {
-          addKid: (name, animal, toothbrush) => {
+          addKid: (name, animal, toothbrush, floss) => {
             const id = newId()
             const now = nowIso()
             change((f) => ({
               ...f,
               kids: {
                 ...f.kids,
-                [id]: { id, name, animal, toothbrush, createdAt: now, updatedAt: now },
+                [id]: { id, name, animal, toothbrush, floss, createdAt: now, updatedAt: now },
               },
             }))
             set({ activeKidId: id })
@@ -146,6 +148,20 @@ const useFamilyStore = create<FamilyStore>()(
               const brushings = { ...f.brushings }
               for (const b of existing) brushings[b.id] = { ...b, deleted: true, updatedAt: now }
               return { ...f, brushings }
+            }),
+          recordFlossing: (kidId, date) =>
+            change((f) => {
+              const latest = brushingsFor(f, kidId, date, 'evening').sort((a, b) =>
+                a.at < b.at ? 1 : -1,
+              )[0]
+              if (!latest) return f
+              return {
+                ...f,
+                brushings: {
+                  ...f.brushings,
+                  [latest.id]: { ...latest, flossed: true, updatedAt: nowIso() },
+                },
+              }
             }),
           revealCells: (week, photoId, kidId, cells) =>
             change((f) => {

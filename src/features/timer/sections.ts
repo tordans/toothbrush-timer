@@ -9,6 +9,13 @@ export function brushingSeconds(toothbrush: Toothbrush | undefined): number {
   return toothbrush === 'manual' ? 180 : 120
 }
 
+/**
+ * Dental floss after brushing in the evening: one calm pass through the four corners. Children
+ * floss between the back teeth, 2 gaps per corner (3 once the 6-year molar is there), so about
+ * 25 seconds per corner. The time only paces the child; there is no timer per gap.
+ */
+export const FLOSS_SECONDS = 100
+
 /** Full run: four corners plus three breaks. */
 export function timelineSeconds(totalSeconds: number): number {
   return totalSeconds + (SECTION_COUNT - 1) * SWITCH_SECONDS

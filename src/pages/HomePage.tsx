@@ -20,7 +20,7 @@ import {
   ToothbrushPicker,
 } from '@/components/ui'
 import { useActiveKidId, useFamily, useFamilyActions } from '@/features/family/family-store'
-import { activeKids, isBrushed } from '@/features/family/queries'
+import { activeKids, isBrushed, isFlossed } from '@/features/family/queries'
 import type { Animal as AnimalId, Toothbrush } from '@/features/family/schema'
 import { ForestWeek, type DayStatus } from '@/features/forest/ForestWeek'
 import { dayLightForSlot, GROUND, seasonFor, SKY } from '@/features/forest/scenery'
@@ -83,6 +83,7 @@ export function HomePage() {
       dayOfMonth: d.getDate(),
       morning: kid ? isBrushed(family, kid.id, key, 'morning') : false,
       evening: kid ? isBrushed(family, kid.id, key, 'evening') : false,
+      flossed: kid ? isFlossed(family, kid.id, key) : false,
       isToday: key === today,
       isFuture: key > today,
       isPast: key < today,

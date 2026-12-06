@@ -20,3 +20,12 @@ export function brushingsFor(
 export function isBrushed(state: FamilyState, kidId: string, date: string, slot: Slot): boolean {
   return brushingsFor(state, kidId, date, slot).length > 0
 }
+
+/** Floss is on unless a parent turned it off for this child. */
+export function flossesFor(kid: Kid | undefined): boolean {
+  return kid?.floss !== false
+}
+
+export function isFlossed(state: FamilyState, kidId: string, date: string): boolean {
+  return brushingsFor(state, kidId, date, 'evening').some((b) => b.flossed)
+}

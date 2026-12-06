@@ -1,4 +1,5 @@
 import { useEffect, useId, useState, type CSSProperties, type MouseEvent } from 'react'
+import { STAR_PATH } from '@/components/icons'
 import type { Animal as AnimalId } from '@/features/family/schema'
 import { AnimalItem } from '@/features/photos/animal-items'
 import { ForestThoughtBubble } from '@/features/photos/ThoughtBubble'
@@ -28,6 +29,8 @@ export type DayStatus = {
   dayOfMonth: number
   morning: boolean
   evening: boolean
+  /** Dental floss after brushing that evening: a small star next to the lantern. */
+  flossed?: boolean
   isToday: boolean
   isFuture: boolean
   isPast: boolean
@@ -517,6 +520,16 @@ function Station({
       />
       <MorningFlower x={x - 44} y={y + 8} open={day.morning} s={1.6} />
       <EveningLantern x={x + 22} y={y + 10} lit={day.evening} s={1.6} />
+      {day.flossed && (
+        <path
+          d={STAR_PATH}
+          transform={`translate(${x + 50} ${y - 120}) scale(2)`}
+          fill="#ffd84a"
+          stroke="#8a5a1c"
+          strokeWidth="1.4"
+          strokeLinejoin="round"
+        />
+      )}
       {day.photoFieldsLeft && animal && (
         <AnimalItem animal={animal} x={x + 52} y={y - 16} width={32} height={32} />
       )}

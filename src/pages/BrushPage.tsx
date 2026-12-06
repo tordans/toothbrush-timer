@@ -2,17 +2,24 @@ import { getRouteApi, useNavigate } from '@tanstack/react-router'
 import { format } from 'date-fns'
 import { useEffect, useEffectEvent, useRef, useState } from 'react'
 import { twMerge } from 'tailwind-merge'
-import { CloseIcon, MusicIcon, MusicOffIcon, PauseIcon, PlayIcon } from '@/components/icons'
+import {
+  CloseIcon,
+  MusicIcon,
+  MusicOffIcon,
+  PauseIcon,
+  PlayIcon,
+  StarIcon,
+} from '@/components/icons'
 import { Button, Card } from '@/components/ui'
 import { familyStore, useFamily, useFamilyActions } from '@/features/family/family-store'
-import { brushingsFor } from '@/features/family/queries'
+import { brushingsFor, flossesFor, isFlossed } from '@/features/family/queries'
 import type { Brushing } from '@/features/family/schema'
 import { Animal, ANIMAL_SUBJECTS } from '@/features/forest/Animal'
 import { DoneMoment } from '@/features/forest/DoneMoment'
 import { usePhotoReward } from '@/features/photos/use-photo-reward'
 import { brushingAudio } from '@/features/timer/audio'
 import { MouthDial } from '@/features/timer/MouthDial'
-import { brushingSeconds, clockLabel, SECTIONS } from '@/features/timer/sections'
+import { brushingSeconds, clockLabel, FLOSS_SECONDS, SECTIONS } from '@/features/timer/sections'
 import { useBrushingTimer } from '@/features/timer/use-brushing-timer'
 import { allowScreenOff, keepScreenOn } from '@/features/timer/wake-lock'
 import { useNow } from '@/hooks/use-now'
@@ -33,7 +40,7 @@ export function BrushPage() {
   const { kid: kidId, slot } = route.useSearch()
   const navigate = useNavigate()
   const family = useFamily()
-  const { recordBrushing } = useFamilyActions()
+  const { recordBrushing, recordFlossing } = useFamilyActions()
   const kid = family.kids[kidId]
   const { gong } = family.settings
   // The music button here only affects this brushing; the family setting stays as it is.
@@ -50,6 +57,14 @@ export function BrushPage() {
         a.at < b.at ? -1 : 1,
       )[0],
   )
+  // Dental floss comes after brushing in the evening, unless already done this evening.
+  const [flossOffered] = useState(
+    () =>
+      slot === 'evening' &&
+      flossesFor(kid) &&
+      !isFlossed(familyStore.getState().family, kidId, date),
+  )
+  const [floss, setFloss] = useState<FlossStep>('offer')
   const [askStop, setAskStop] = useState(false)
   const recorded = useRef(false)
 
@@ -72,6 +87,21 @@ export function BrushPage() {
       if (gong) brushingAudio.finishMelody()
       allowScreenOff()
       record(totalSeconds)
+    },
+    onAutoPause: () => brushingAudio.stopBrushing(),
+  })
+
+  const flossTimer = useBrushingTimer({
+    totalSeconds: FLOSS_SECONDS,
+    onSectionChange: () => {
+      if (gong) brushingAudio.switchJingle()
+    },
+    onDone: () => {
+      brushingAudio.stopBrushing()
+      if (gong) brushingAudio.finishMelody()
+      allowScreenOff()
+      recordFlossing(kidId, date)
+      setFloss('done')
     },
     onAutoPause: () => brushingAudio.stopBrushing(),
   })
@@ -104,25 +134,45 @@ export function BrushPage() {
     brushingAudio.stopBrushing()
     timer.pause()
   }
+  // Floss is quiet work: no music, only the gong at each new corner.
+  const startFloss = () => {
+    brushingAudio.startBrushing(false)
+    void keepScreenOn()
+    flossTimer.start()
+  }
+  const pauseFloss = () => {
+    brushingAudio.stopBrushing()
+    flossTimer.pause()
+  }
+  const skipFloss = () => {
+    pauseFloss()
+    allowScreenOff()
+    setFloss('skipped')
+  }
 
   // The Now Playing buttons of iOS (and the lock screen) pause and go on like the buttons here.
   const mediaPlay = useEffectEvent(() => {
     if (timer.phase === 'paused') resume()
+    else if (flossTimer.phase === 'paused') startFloss()
   })
   const mediaPause = useEffectEvent(() => {
     if (timer.phase === 'running') pause()
+    else if (flossTimer.phase === 'running') pauseFloss()
   })
   useEffect(() => {
     brushingAudio.setMediaControls({ play: () => mediaPlay(), pause: () => mediaPause() })
     return () => brushingAudio.setMediaControls(null)
   }, [])
 
-  // Return to the forest a while after finishing.
+  const flossing = flossOffered && timer.phase === 'done' && floss === 'flossing'
+  // Return to the forest a while after finishing (not while flossing). The time starts again
+  // with each step, so the question about floss stays a little longer.
+  const resting = timer.phase === 'done' && !flossing
   useEffect(() => {
-    if (timer.phase !== 'done') return
+    if (!resting) return
     const id = setTimeout(() => void navigate({ to: '/' }), 25_000)
     return () => clearTimeout(id)
-  }, [timer.phase, navigate])
+  }, [resting, floss, navigate])
 
   if (!kid || kid.deleted) {
     return (
@@ -147,6 +197,10 @@ export function BrushPage() {
     }
   }
   const close = () => {
+    if (flossing) {
+      skipFloss()
+      return
+    }
     if (timer.phase === 'ready' || timer.phase === 'done') {
       void navigate({ to: '/' })
       return
@@ -155,12 +209,14 @@ export function BrushPage() {
     setAskStop(true)
   }
 
-  const { position } = timer
+  // While flossing, the dial and the animal show the floss corners.
+  const { position } = flossing ? flossTimer : timer
+  const running = flossing ? flossTimer.phase === 'running' : timer.phase === 'running'
   const section = SECTIONS[position.sectionIndex]
   const corner = section ?? SECTIONS[0]
   const subject = kid ? ANIMAL_SUBJECTS[kid.animal] : 'Dein Tier'
   const evening = slot === 'evening'
-  const done = timer.phase === 'done'
+  const done = timer.phase === 'done' && !flossing
   // The top colours of the two backgrounds below (night and #bfe3f2).
   useThemeColor(evening ? '#1f2347' : '#bfe3f2')
 
@@ -219,16 +275,10 @@ export function BrushPage() {
               }}
             >
               <div style={{ transform: corner?.side === 'right' ? 'scaleX(-1)' : undefined }}>
-                <div
-                  className={
-                    position.switching && timer.phase === 'running' ? 'animate-wave' : 'animate-bob'
-                  }
-                >
+                <div className={position.switching && running ? 'animate-wave' : 'animate-bob'}>
                   <Animal
                     animal={kid.animal}
-                    brushing={
-                      timer.phase === 'running' && !position.switching ? corner?.jaw : undefined
-                    }
+                    brushing={!flossing && running && !position.switching ? corner?.jaw : undefined}
                   />
                 </div>
               </div>
@@ -293,8 +343,20 @@ export function BrushPage() {
             </div>
           </div>
 
+          <FlossText
+            active={flossing}
+            phase={flossTimer.phase}
+            label={section?.label}
+            onStart={startFloss}
+            onPause={pauseFloss}
+            onSkip={skipFloss}
+          />
+
           <DoneText
             active={done}
+            floss={flossOffered ? floss : 'skipped'}
+            onFloss={() => setFloss('flossing')}
+            onSkipFloss={() => setFloss('skipped')}
             evening={evening}
             earlier={earlier}
             photo={photo}
@@ -352,8 +414,71 @@ function layer(shown: boolean) {
   )
 }
 
+/**
+ * Dental floss after brushing in the evening: offered on the "Fertig!" screen, then a calm pass
+ * through the four corners, then back to "Fertig!" with a star. Saying no costs nothing: the
+ * photo fields come from brushing alone.
+ */
+type FlossStep = 'offer' | 'flossing' | 'done' | 'skipped'
+
+function FlossText({
+  active,
+  phase,
+  label,
+  onStart,
+  onPause,
+  onSkip,
+}: {
+  active: boolean
+  phase: ReturnType<typeof useBrushingTimer>['phase']
+  label: string | undefined
+  onStart: () => void
+  onPause: () => void
+  onSkip: () => void
+}) {
+  const ready = phase === 'ready'
+  return (
+    <div className={layer(active)}>
+      <p className={TOP_LINE}>
+        {ready
+          ? 'Leg die Zahnbürste weg und hol deinen Zahnseide-Bogen.'
+          : phase === 'paused'
+            ? 'Pause'
+            : 'Zahnseide · ganz langsam, Lücke für Lücke'}
+      </p>
+      <h1 className="text-4xl font-extrabold sm:text-5xl">
+        {ready ? 'Jetzt die Zahnseide.' : label}
+      </h1>
+      {ready && (
+        <p className="max-w-md text-lg font-semibold opacity-85">
+          In jeder Ecke die Lücken zwischen den hinteren Zähnen. Vorsichtig, das Zahnfleisch soll
+          nicht wehtun.
+        </p>
+      )}
+      <Button
+        size="xl"
+        variant={phase === 'running' ? 'secondary' : 'primary'}
+        onClick={phase === 'running' ? onPause : onStart}
+      >
+        {phase === 'running' ? <PauseIcon className="h-8 w-8" /> : <PlayIcon className="h-8 w-8" />}
+        {ready ? 'Los geht’s' : phase === 'running' ? 'Pause' : 'Weiter'}
+      </Button>
+      <button type="button" onClick={onSkip} className={QUIET_LINK}>
+        Heute keine Zahnseide
+      </button>
+    </div>
+  )
+}
+
+/** A small text button for the way out that should not compete with the main button. */
+const QUIET_LINK =
+  'min-h-11 cursor-pointer select-none px-3 text-lg font-bold underline opacity-80 self-center landscape:self-start'
+
 function DoneText({
   active,
+  floss,
+  onFloss,
+  onSkipFloss,
   evening,
   earlier,
   photo,
@@ -361,6 +486,9 @@ function DoneText({
   onPhoto,
 }: {
   active: boolean
+  floss: FlossStep
+  onFloss: () => void
+  onSkipFloss: () => void
   evening: boolean
   earlier: Brushing | undefined
   photo: ReturnType<typeof usePhotoReward>
@@ -386,8 +514,64 @@ function DoneText({
         className={twMerge('max-w-md text-xl font-semibold opacity-85 md:text-2xl', text.className)}
         style={text.style}
       >
-        Alle vier Ecken sind sauber. {evening ? 'Die Laterne leuchtet.' : 'Die Blume ist offen.'}
+        {floss === 'done' ? (
+          <>
+            Zahnseide geschafft. Heute Abend gibt es ein Sternchen{' '}
+            <StarIcon className="inline h-6 w-6 align-[-0.15em] text-sun" />
+          </>
+        ) : (
+          <>
+            Alle vier Ecken sind sauber.{' '}
+            {evening ? 'Die Laterne leuchtet.' : 'Die Blume ist offen.'}
+          </>
+        )}
       </p>
+      {floss === 'offer' ? (
+        <div
+          className={twMerge(
+            'flex flex-col items-center gap-2 landscape:items-start',
+            actions.className,
+          )}
+          style={actions.style}
+        >
+          <Button size="lg" className="text-2xl" onClick={onFloss}>
+            Jetzt Zahnseide
+          </Button>
+          <button type="button" onClick={onSkipFloss} className={QUIET_LINK}>
+            Heute nicht
+          </button>
+        </div>
+      ) : (
+        <FinishActions
+          actions={actions}
+          photo={photo}
+          repeat={repeat}
+          hint={repeatHint(evening, earlier)}
+          onHome={onHome}
+          onPhoto={onPhoto}
+        />
+      )}
+    </div>
+  )
+}
+
+function FinishActions({
+  actions,
+  photo,
+  repeat,
+  hint,
+  onHome,
+  onPhoto,
+}: {
+  actions: { className?: string; style?: React.CSSProperties }
+  photo: ReturnType<typeof usePhotoReward>
+  repeat: boolean
+  hint: string
+  onHome: () => void
+  onPhoto: (week: string) => void
+}) {
+  return (
+    <>
       <Button
         size="lg"
         className={twMerge('text-2xl', actions.className)}
@@ -416,10 +600,10 @@ function DoneText({
             fade(repeat, 'opacity-75'),
           )}
         >
-          {repeatHint(evening, earlier)}
+          {hint}
         </p>
       </div>
-    </div>
+    </>
   )
 }
 

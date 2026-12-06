@@ -13,7 +13,7 @@ import {
   useSyncStatus,
   type SyncStatus,
 } from '@/features/family/family-store'
-import { activeKids, brushingsFor } from '@/features/family/queries'
+import { activeKids, brushingsFor, flossesFor } from '@/features/family/queries'
 import { SLOTS, type Animal as AnimalId, type Kid, type Toothbrush } from '@/features/family/schema'
 import { ANIMAL_NAMES } from '@/features/forest/Animal'
 import { PhotoManager } from '@/features/photos/PhotoManager'
@@ -123,8 +123,8 @@ function KidsSection() {
         <KidForm
           submitLabel="Hinzufügen"
           onCancel={() => setAdding(false)}
-          onSubmit={(name, animal, toothbrush) => {
-            addKid(name, animal, toothbrush)
+          onSubmit={(name, animal, toothbrush, floss) => {
+            addKid(name, animal, toothbrush, floss)
             setAdding(false)
           }}
         />
@@ -147,6 +147,7 @@ function KidRow({ kid }: { kid: Kid }) {
         initialName={kid.name}
         initialAnimal={kid.animal}
         initialToothbrush={kid.toothbrush ?? 'electric'}
+        initialFloss={flossesFor(kid)}
         submitLabel="Speichern"
         onCancel={() => setEditing(false)}
         onDelete={() => {
@@ -156,8 +157,8 @@ function KidRow({ kid }: { kid: Kid }) {
             deleteKid(kid.id)
           }
         }}
-        onSubmit={(name, animal, toothbrush) => {
-          updateKid(kid.id, { name, animal, toothbrush })
+        onSubmit={(name, animal, toothbrush, floss) => {
+          updateKid(kid.id, { name, animal, toothbrush, floss })
           setEditing(false)
         }}
       />
@@ -171,6 +172,7 @@ function KidRow({ kid }: { kid: Kid }) {
         <p className="text-sm text-bark-600">
           putzt mit {ANIMAL_NAMES[kid.animal]} ·{' '}
           {kid.toothbrush === 'manual' ? 'Handzahnbürste, 3 Minuten' : 'elektrisch, 2 Minuten'}
+          {flossesFor(kid) && ' · abends Zahnseide'}
         </p>
       </div>
       <Button variant="secondary" onClick={() => setEditing(true)}>
@@ -184,6 +186,7 @@ function KidForm({
   initialName = '',
   initialAnimal = 'fox',
   initialToothbrush = null,
+  initialFloss = true,
   submitLabel,
   onSubmit,
   onCancel,
@@ -192,20 +195,22 @@ function KidForm({
   initialName?: string
   initialAnimal?: AnimalId
   initialToothbrush?: Toothbrush | null
+  initialFloss?: boolean
   submitLabel: string
-  onSubmit: (name: string, animal: AnimalId, toothbrush: Toothbrush) => void
+  onSubmit: (name: string, animal: AnimalId, toothbrush: Toothbrush, floss: boolean) => void
   onCancel: () => void
   onDelete?: () => void
 }) {
   const [name, setName] = useState(initialName)
   const [animal, setAnimal] = useState<AnimalId>(initialAnimal)
   const [toothbrush, setToothbrush] = useState<Toothbrush | null>(initialToothbrush)
+  const [floss, setFloss] = useState(initialFloss)
   return (
     <form
       className="flex flex-col gap-3 rounded-2xl bg-moss-50 p-3"
       onSubmit={(e) => {
         e.preventDefault()
-        if (name.trim() && toothbrush) onSubmit(name.trim(), animal, toothbrush)
+        if (name.trim() && toothbrush) onSubmit(name.trim(), animal, toothbrush, floss)
       }}
     >
       <input
@@ -218,6 +223,7 @@ function KidForm({
       />
       <AnimalPicker value={animal} onChange={setAnimal} />
       <ToothbrushPicker value={toothbrush} onChange={setToothbrush} />
+      <Toggle label="Abends danach Zahnseide" checked={floss} onChange={setFloss} />
       <div className="flex flex-wrap gap-2">
         <Button type="submit" disabled={!name.trim() || !toothbrush}>
           {submitLabel}
