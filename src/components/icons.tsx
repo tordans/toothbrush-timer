@@ -27,16 +27,6 @@ export const MoonIcon = ({ className }: P) => (
   </svg>
 )
 
-/** Five-pointed star; also drawn on the forest days with dental floss (FlossStar). */
-export const STAR_PATH =
-  'M12 2.8l2.7 5.6 6.1.8-4.5 4.2 1.1 6.1L12 16.6l-5.4 2.9 1.1-6.1-4.5-4.2 6.1-.8Z'
-
-export const StarIcon = ({ className }: P) => (
-  <svg {...base} className={className}>
-    <path d={STAR_PATH} fill="currentColor" strokeWidth={1.6} />
-  </svg>
-)
-
 export const ToothbrushIcon = ({ className }: P) => (
   <svg {...base} className={className}>
     <path d="M4 20 13 11" strokeWidth={3} />

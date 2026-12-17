@@ -2,7 +2,7 @@ import { getRouteApi, Link, useNavigate } from '@tanstack/react-router'
 import { subDays } from 'date-fns'
 import { useState, type ReactNode } from 'react'
 import { twMerge } from 'tailwind-merge'
-import { ChevronLeft, MoonIcon, SunIcon } from '@/components/icons'
+import { ChevronLeft, FlossIcon, MoonIcon, SunIcon } from '@/components/icons'
 import { AnimalBadge, AnimalPicker, Button, Card, Toggle, ToothbrushPicker } from '@/components/ui'
 import { isPassphrase, passphraseWords } from '@/features/family/family-key'
 import {
@@ -13,7 +13,7 @@ import {
   useSyncStatus,
   type SyncStatus,
 } from '@/features/family/family-store'
-import { activeKids, brushingsFor, flossesFor } from '@/features/family/queries'
+import { activeKids, brushingsFor, flossesFor, isFlossed } from '@/features/family/queries'
 import { SLOTS, type Animal as AnimalId, type Kid, type Toothbrush } from '@/features/family/schema'
 import { ANIMAL_NAMES } from '@/features/forest/Animal'
 import { PhotoManager } from '@/features/photos/PhotoManager'
@@ -246,12 +246,13 @@ const CALENDAR_DAYS = 14
 function CalendarSection() {
   const family = useFamily()
   const kids = activeKids(family)
-  const { setBrushed } = useFamilyActions()
+  const { setBrushed, setFlossed } = useFamilyActions()
   const now = useNow()
   const [kidId, setKidId] = useState<string | null>(null)
   const kid = kids.find((k) => k.id === kidId) ?? kids[0]
   if (!kid) return null
 
+  const withFloss = flossesFor(kid)
   const days = Array.from({ length: CALENDAR_DAYS }, (_, i) => subDays(now, i))
 
   return (
@@ -259,6 +260,7 @@ function CalendarSection() {
       <p className="text-sm text-bark-600">
         Vergessen einzutragen oder aus Versehen gestartet? Hier lässt sich jeder Morgen und Abend
         der letzten zwei Wochen an- und abhaken.
+        {withFloss && ' Rechts daneben: die Zahnseide nach dem Putzen am Abend.'}
       </p>
       {kids.length > 1 && (
         <div className="flex flex-wrap gap-2">
@@ -315,6 +317,24 @@ function CalendarSection() {
                   </button>
                 )
               })}
+              {withFloss && (
+                <button
+                  type="button"
+                  role="checkbox"
+                  aria-checked={isFlossed(family, kid.id, key)}
+                  aria-label={`Zahnseide ${dayMonth(d)}`}
+                  disabled={brushingsFor(family, kid.id, key, 'evening').length === 0}
+                  onClick={() => setFlossed(kid.id, key, !isFlossed(family, kid.id, key))}
+                  className={twMerge(
+                    'flex h-11 w-11 shrink-0 items-center justify-center rounded-xl transition active:scale-95 disabled:opacity-40',
+                    isFlossed(family, kid.id, key)
+                      ? 'bg-[#2f8fdb] text-white'
+                      : 'bg-bark-100 text-bark-500',
+                  )}
+                >
+                  <FlossIcon className="h-5 w-5" />
+                </button>
+              )}
             </div>
           )
         })}

@@ -38,7 +38,12 @@ const homeRoute = createRoute({
 const brushRoute = createRoute({
   getParentRoute: () => rootRoute,
   path: '/putzen',
-  validateSearch: z.object({ kid: z.string(), slot: slotSchema }),
+  validateSearch: z.object({
+    kid: z.string(),
+    slot: slotSchema,
+    /** Straight to the dental floss, when brushing is already done this evening. */
+    floss: z.boolean().optional().catch(undefined),
+  }),
   component: BrushPage,
 })
 

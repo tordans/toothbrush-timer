@@ -70,11 +70,14 @@ const seconds = (s: number): CSSProperties => ({ animationDelay: `${s}s` })
 export function DoneMoment({
   animal,
   evening,
+  flossed,
   thought,
   className,
 }: {
   animal: AnimalId
   evening: boolean
+  /** Dental floss is done too: the lantern's post is blue, as in the forest. */
+  flossed: boolean
   /** Show the thought bubble with the item: the photo still has fields to uncover. */
   thought: boolean
   className?: string
@@ -125,14 +128,14 @@ export function DoneMoment({
           {/* Unlit, then lit: a soft cross-fade. */}
           <g className="cheer-fade animate-light-off" style={seconds(lightAt)}>
             {evening ? (
-              <EveningLantern x={70} y={194} lit={false} s={1.9} />
+              <EveningLantern x={70} y={194} lit={false} flossed={flossed} s={1.9} />
             ) : (
               <MorningFlower x={90} y={192} open={false} s={1.9} />
             )}
           </g>
           <g className="cheer-fade animate-light-on" style={seconds(lightAt)}>
             {evening ? (
-              <EveningLantern x={70} y={194} lit s={1.9} />
+              <EveningLantern x={70} y={194} lit flossed={flossed} s={1.9} />
             ) : (
               <MorningFlower x={90} y={192} open s={1.9} />
             )}

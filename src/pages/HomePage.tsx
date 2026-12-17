@@ -6,10 +6,12 @@ import {
   ChevronLeft,
   CloseIcon,
   ChevronRight,
+  FlossIcon,
   FrameIcon,
   GearIcon,
   SoundIcon,
   SoundOffIcon,
+  ToothbrushIcon,
 } from '@/components/icons'
 import {
   AnimalBadge,
@@ -20,7 +22,7 @@ import {
   ToothbrushPicker,
 } from '@/components/ui'
 import { useActiveKidId, useFamily, useFamilyActions } from '@/features/family/family-store'
-import { activeKids, isBrushed, isFlossed } from '@/features/family/queries'
+import { activeKids, isBrushed, isFlossed, isFlossOpen } from '@/features/family/queries'
 import type { Animal as AnimalId, Toothbrush } from '@/features/family/schema'
 import { ForestWeek, type DayStatus } from '@/features/forest/ForestWeek'
 import { dayLightForSlot, GROUND, seasonFor, SKY } from '@/features/forest/scenery'
@@ -67,6 +69,7 @@ export function HomePage() {
 
   const today = isoDay(now)
   const photo = usePhotoReward(kid?.id, now)
+  const flossOpen = kid ? isFlossOpen(family, kid.id, today) : false
   // A phone in portrait shows one day still to come instead of three: today sits lower, and the
   // start button right below the next day.
   const phonePortrait =
@@ -275,13 +278,36 @@ export function HomePage() {
             bubble in the middle and of the sun. On a phone in portrait it sits at the bottom, over
             the days still to come, where the thumb reaches it. */}
           {kid && (
-            <Button
-              size="lg"
-              className="self-start text-2xl portrait:self-end [@media(orientation:portrait)_and_(max-width:600px)]:fixed [@media(orientation:portrait)_and_(max-width:600px)]:bottom-[max(1.5rem,calc(var(--safe-bottom)+1rem))] [@media(orientation:portrait)_and_(max-width:600px)]:left-1/2 [@media(orientation:portrait)_and_(max-width:600px)]:-translate-x-1/2 [@media(orientation:portrait)_and_(max-width:600px)]:px-10 whitespace-nowrap [@media(max-height:500px)]:px-5 [@media(max-height:500px)]:py-2.5 [@media(max-height:500px)]:text-xl [@media(orientation:landscape)_and_(min-width:700px)_and_(min-height:640px)]:mt-[2vh] [@media(orientation:landscape)_and_(min-width:700px)_and_(min-height:640px)]:self-center [@media(orientation:landscape)_and_(min-width:700px)_and_(min-height:640px)]:px-12 [@media(orientation:landscape)_and_(min-width:700px)_and_(min-height:640px)]:py-5 [@media(orientation:landscape)_and_(min-width:700px)_and_(min-height:640px)]:text-3xl"
-              onClick={() => void navigate({ to: '/putzen', search: { kid: kid.id, slot } })}
-            >
-              Zähne putzen
-            </Button>
+            <div className="flex items-stretch gap-3 self-start portrait:self-end [@media(orientation:portrait)_and_(max-width:600px)]:fixed [@media(orientation:portrait)_and_(max-width:600px)]:bottom-[max(1.5rem,calc(var(--safe-bottom)+1rem))] [@media(orientation:portrait)_and_(max-width:600px)]:left-1/2 [@media(orientation:portrait)_and_(max-width:600px)]:-translate-x-1/2 [@media(orientation:landscape)_and_(min-width:700px)_and_(min-height:640px)]:mt-[2vh] [@media(orientation:landscape)_and_(min-width:700px)_and_(min-height:640px)]:self-center">
+              {/* Brushed, floss still to come: the floss is the next step and takes the big button,
+                  brushing again stays possible next to it. */}
+              {flossOpen && (
+                <Button
+                  size="lg"
+                  variant="secondary"
+                  aria-label="Zähne putzen"
+                  className="px-4 [@media(max-height:500px)]:py-2.5"
+                  onClick={() => void navigate({ to: '/putzen', search: { kid: kid.id, slot } })}
+                >
+                  <ToothbrushIcon className="h-8 w-8" />
+                </Button>
+              )}
+              <Button
+                size="lg"
+                className="whitespace-nowrap text-2xl [@media(orientation:portrait)_and_(max-width:600px)]:px-10 [@media(max-height:500px)]:px-5 [@media(max-height:500px)]:py-2.5 [@media(max-height:500px)]:text-xl [@media(orientation:landscape)_and_(min-width:700px)_and_(min-height:640px)]:px-12 [@media(orientation:landscape)_and_(min-width:700px)_and_(min-height:640px)]:py-5 [@media(orientation:landscape)_and_(min-width:700px)_and_(min-height:640px)]:text-3xl"
+                onClick={() =>
+                  void navigate({
+                    to: '/putzen',
+                    search: flossOpen
+                      ? { kid: kid.id, slot: 'evening', floss: true }
+                      : { kid: kid.id, slot },
+                  })
+                }
+              >
+                {flossOpen && <FlossIcon className="h-8 w-8" />}
+                {flossOpen ? 'Zahnseide' : 'Zähne putzen'}
+              </Button>
+            </div>
           )}
         </div>
       </div>

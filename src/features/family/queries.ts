@@ -26,6 +26,15 @@ export function flossesFor(kid: Kid | undefined): boolean {
   return kid?.floss !== false
 }
 
+/** Brushed this evening, but the dental floss is still to come. */
+export function isFlossOpen(state: FamilyState, kidId: string, date: string): boolean {
+  return (
+    flossesFor(state.kids[kidId]) &&
+    isBrushed(state, kidId, date, 'evening') &&
+    !isFlossed(state, kidId, date)
+  )
+}
+
 export function isFlossed(state: FamilyState, kidId: string, date: string): boolean {
   return brushingsFor(state, kidId, date, 'evening').some((b) => b.flossed)
 }

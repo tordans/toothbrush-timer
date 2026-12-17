@@ -9,7 +9,6 @@ import {
   MusicOffIcon,
   PauseIcon,
   PlayIcon,
-  StarIcon,
   ToothbrushIcon,
 } from '@/components/icons'
 import { Button, Card } from '@/components/ui'
@@ -39,10 +38,10 @@ const CORNER_POSITION = {
 } as const
 
 export function BrushPage() {
-  const { kid: kidId, slot } = route.useSearch()
+  const { kid: kidId, slot, floss: toFloss } = route.useSearch()
   const navigate = useNavigate()
   const family = useFamily()
-  const { recordBrushing, recordFlossing } = useFamilyActions()
+  const { recordBrushing, setFlossed } = useFamilyActions()
   const kid = family.kids[kidId]
   const { gong } = family.settings
   // The music button here only affects this brushing; the family setting stays as it is.
@@ -66,7 +65,9 @@ export function BrushPage() {
       flossesFor(kid) &&
       !isFlossed(familyStore.getState().family, kidId, date),
   )
-  const [floss, setFloss] = useState<FlossStep>('offer')
+  // Opened from the forest for the floss alone: brushing is already done.
+  const [flossOnly] = useState(() => Boolean(toFloss && flossOffered && earlier))
+  const [floss, setFloss] = useState<FlossStep>(flossOnly ? 'flossing' : 'offer')
   const [askStop, setAskStop] = useState(false)
   const recorded = useRef(false)
 
@@ -102,14 +103,15 @@ export function BrushPage() {
       brushingAudio.stopBrushing()
       if (gong) brushingAudio.finishMelody()
       allowScreenOff()
-      recordFlossing(kidId, date)
+      setFlossed(kidId, date, true)
       setFloss('done')
     },
     onAutoPause: () => brushingAudio.stopBrushing(),
   })
 
+  const now = useNow()
   // Only while the child has fields left to uncover; never a "done" state.
-  const photo = usePhotoReward(kidId, useNow())
+  const photo = usePhotoReward(kidId, now)
 
   // Every animal has its own song and corner jingle.
   const animal = kid?.animal
@@ -149,7 +151,8 @@ export function BrushPage() {
   const skipFloss = () => {
     pauseFloss()
     allowScreenOff()
-    setFloss('skipped')
+    if (flossOnly) void navigate({ to: '/' })
+    else setFloss('skipped')
   }
 
   // The Now Playing buttons of iOS (and the lock screen) pause and go on like the buttons here.
@@ -166,15 +169,18 @@ export function BrushPage() {
     return () => brushingAudio.setMediaControls(null)
   }, [])
 
-  const flossing = flossOffered && timer.phase === 'done' && floss === 'flossing'
-  // Return to the forest a while after finishing (not while flossing). The time starts again
-  // with each step, so the question about floss stays a little longer.
-  const resting = timer.phase === 'done' && !flossing
+  const phase = flossOnly ? 'done' : timer.phase
+  const flossing = flossOffered && phase === 'done' && floss === 'flossing'
+  // Return to the forest a while after finishing. The floss waits for the child the whole evening:
+  // fetching the pick takes time, and the phone may go dark meanwhile.
+  const flossWaits =
+    flossOffered && (floss === 'offer' || (flossing && flossTimer.phase === 'ready'))
+  const resting = phase === 'done' && (flossWaits ? isoDay(now) !== date : !flossing)
   useEffect(() => {
     if (!resting) return
     const id = setTimeout(() => void navigate({ to: '/' }), 25_000)
     return () => clearTimeout(id)
-  }, [resting, floss, navigate])
+  }, [resting, navigate])
 
   if (!kid || kid.deleted) {
     return (
@@ -203,7 +209,7 @@ export function BrushPage() {
       skipFloss()
       return
     }
-    if (timer.phase === 'ready' || timer.phase === 'done') {
+    if (phase === 'ready' || phase === 'done') {
       void navigate({ to: '/' })
       return
     }
@@ -218,7 +224,7 @@ export function BrushPage() {
   const corner = section ?? SECTIONS[0]
   const subject = kid ? ANIMAL_SUBJECTS[kid.animal] : 'Dein Tier'
   const evening = slot === 'evening'
-  const done = timer.phase === 'done' && !flossing
+  const done = phase === 'done' && !flossing
   // The top colours of the two backgrounds below (night and #bfe3f2).
   useThemeColor(evening ? '#1f2347' : '#bfe3f2')
 
@@ -292,6 +298,7 @@ export function BrushPage() {
             <DoneMoment
               animal={kid.animal}
               evening={evening}
+              flossed={floss === 'done'}
               thought={photo.hasFieldsLeft}
               className="absolute left-[-14%] top-1/2 w-[128%] -translate-y-1/2"
             />
@@ -300,7 +307,7 @@ export function BrushPage() {
 
         {/* text + buttons: all phases share one grid cell, so the column is as big as the biggest */}
         <div className="grid w-full max-w-md landscape:w-[min(28rem,40vw)]">
-          <div className={layer(timer.phase === 'ready')}>
+          <div className={layer(phase === 'ready')}>
             {/* Only when this morning or evening is already done. */}
             <p className={TOP_LINE}>{earlier ? alreadyBrushed(evening, earlier) : ''}</p>
             <h1 className="text-3xl font-extrabold sm:text-4xl">
@@ -419,7 +426,7 @@ function layer(shown: boolean) {
 
 /**
  * Dental floss after brushing in the evening: offered on the "Fertig!" screen, then a calm pass
- * through the four corners, then back to "Fertig!" with a star. Saying no costs nothing: the
+ * through the four corners, then back to "Fertig!" with a blue lantern post. Saying no costs nothing: the
  * photo fields come from brushing alone.
  */
 type FlossStep = 'offer' | 'flossing' | 'done' | 'skipped'
@@ -512,9 +519,6 @@ function DoneText({
         style={title.style}
       >
         Fertig!
-        {floss === 'done' && (
-          <StarIcon className="ml-2 inline h-[0.9em] w-[0.9em] animate-wave align-[-0.1em] text-sun" />
-        )}
       </h1>
       <p
         className={twMerge('max-w-md text-xl font-semibold opacity-85 md:text-2xl', text.className)}

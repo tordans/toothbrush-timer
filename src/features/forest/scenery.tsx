@@ -266,19 +266,31 @@ export function MorningFlower({ open, ...p }: At & { open: boolean }) {
 }
 
 /** Evening: a little lantern that lights up once brushed. */
-export function EveningLantern({ lit, ...p }: At & { lit: boolean }) {
+/** After dental floss the post is blue like the floss pick, with white thread wound around it. */
+export function EveningLantern({ lit, flossed, ...p }: At & { lit: boolean; flossed?: boolean }) {
+  const post = flossed ? '#2f8fdb' : '#6b4a33'
   return (
     <g transform={place(p)}>
-      <path d="M0 0 L0 -34" stroke="#6b4a33" strokeWidth="5" strokeLinecap="round" />
+      {/* The glow lies behind the post, so its colour stays clear. */}
+      {lit && (
+        <circle cx="14" cy="-32" r="30" fill="#ffd27a" opacity="0.35" className="animate-glow" />
+      )}
+      <path d="M0 0 L0 -34" stroke={post} strokeWidth={flossed ? 8 : 5} strokeLinecap="round" />
       <path
         d="M0 -34 Q14 -40 14 -50"
-        stroke="#6b4a33"
-        strokeWidth="4"
+        stroke={post}
+        strokeWidth={flossed ? 5 : 4}
         fill="none"
         strokeLinecap="round"
       />
+      {flossed && (
+        <path
+          d="M-3.5 -2 L3.5 -6 M-3.5 -10 L3.5 -14 M-3.5 -18 L3.5 -22 M-3.5 -26 L3.5 -30"
+          stroke="#fff"
+          strokeWidth="1.8"
+        />
+      )}
       <g transform="translate(14 -50)">
-        {lit && <circle cy="18" r="30" fill="#ffd27a" opacity="0.35" className="animate-glow" />}
         <path d="M-2 0 L2 0 L2 6 L-2 6 Z" fill="#4e352a" />
         <path
           d="M-10 6 L10 6 L12 28 L-12 28 Z"
