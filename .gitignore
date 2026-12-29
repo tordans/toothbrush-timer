@@ -9,7 +9,7 @@ node_modules
 dist
 dist-ssr
 *.local
-.tsbuildinfo-app
+*.tsbuildinfo
 
 # Local API test data and generated config
 api/tests/.data/

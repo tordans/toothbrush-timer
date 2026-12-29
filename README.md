@@ -58,14 +58,14 @@ An old Android phone with Chrome 87 or newer, and iPhone with iOS 15 or newer. T
 - **Tailwind CSS 3, not 4.** Tailwind 4 needs Chrome 111+. Avoid utilities that rely on newer CSS
   (`aspect-*`, `size-*`, `dvh`, `:has`, container queries).
 - No `crypto.randomUUID`, `AbortSignal.timeout`, `toSorted` and similar in our own code;
-  `eslint-plugin-compat` in oxlint checks this.
+  `eslint-plugin-compat` in `bun lint` checks this.
 
 A small service worker (`public/sw.js`, production only) caches the app so it starts on weak Wi-Fi.
 Add it to the home screen for a full-screen app.
 
 ## Development
 
-Requires [Bun](https://bun.sh) ≥ 1.3.14 and Docker (for the local API).
+Requires [Bun](https://bun.sh) (version see `.bun-version`) and Docker (for the local API).
 
 ```bash
 bun install
@@ -84,10 +84,10 @@ Dev shortcut: `localStorage.setItem('brush-speed', '20')` runs the two minutes i
 | ------------------------- | -------------------------------------------------------- |
 | `dev`                     | Vite dev server on port 5287                             |
 | `build` / `preview`       | Production build and local preview                       |
-| `type-check`              | `tsc --noEmit` (TypeScript 7)                            |
-| `lint` / `lint-check`     | Oxlint (mutating / read-only)                            |
-| `format` / `format-check` | oxfmt (mutating / read-only)                             |
-| `test-run`                | Vitest unit tests in `tests/`                            |
+| `type-check`              | `bun check`                                              |
+| `lint` / `lint-check`     | `bun lint` (mutating / read-only)                          |
+| `format` / `format-check` | `bun fmt` (mutating / read-only)                         |
+| `test-run`                | Unit tests in `tests/` (`bun test`)                      |
 | `api-up` / `api-down`     | Local API in Docker                                      |
 | `api-test`                | API tests (`bun test`) against the running local API     |
 | `api-check`               | `api-up`, then `api-test`                                |
