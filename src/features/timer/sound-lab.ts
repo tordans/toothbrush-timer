@@ -3,7 +3,7 @@
  * Not part of the build (Vite builds only index.html).
  */
 
-import { ANIMALS, type Animal } from '@/features/family/schema'
+import { type Animal, ANIMALS } from '@/features/family/schema'
 import { brushingAudio } from './audio'
 
 const NAMES: Record<Animal, string> = {

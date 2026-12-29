@@ -1,6 +1,6 @@
 import { familyStore } from '@/features/family/family-store'
 import { mergeFamilyStates, sameFamilyState } from '@/features/family/merge'
-import { parseFamilyState, type FamilyState } from '@/features/family/schema'
+import { type FamilyState, parseFamilyState } from '@/features/family/schema'
 import { photoStore } from '@/features/photos/photo-store'
 import { fetchRemoteState, pushRemoteState, type RemoteState } from './api'
 

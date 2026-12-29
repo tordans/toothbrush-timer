@@ -1,6 +1,6 @@
-import { useRef, useState, type ButtonHTMLAttributes, type ReactNode } from 'react'
+import { type ButtonHTMLAttributes, type ReactNode, useRef, useState } from 'react'
 import { twMerge } from 'tailwind-merge'
-import { ANIMALS, type Animal as AnimalId, type Toothbrush } from '@/features/family/schema'
+import { type Animal as AnimalId, ANIMALS, type Toothbrush } from '@/features/family/schema'
 import { Animal, ANIMAL_NAMES } from '@/features/forest/Animal'
 
 type ButtonProps = ButtonHTMLAttributes<HTMLButtonElement> & {

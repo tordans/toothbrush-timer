@@ -18,7 +18,7 @@
  */
 
 import type { Animal } from '@/features/family/schema'
-import { playForest, type Forest, type ForestMood, type Hum } from '@/features/forest/ambience'
+import { type Forest, type ForestMood, type Hum, playForest } from '@/features/forest/ambience'
 import { SONGS, type Voices } from './music'
 
 type WebkitWindow = Window & { webkitAudioContext?: typeof AudioContext }

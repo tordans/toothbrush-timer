@@ -4,8 +4,8 @@ import { twMerge } from 'tailwind-merge'
 import {
   CalendarIcon,
   ChevronLeft,
-  CloseIcon,
   ChevronRight,
+  CloseIcon,
   FlossIcon,
   FrameIcon,
   GearIcon,
@@ -23,9 +23,9 @@ import {
 } from '@/components/ui'
 import { useActiveKidId, useFamily, useFamilyActions } from '@/features/family/family-store'
 import { activeKids, isBrushed, isFlossed, isFlossOpen } from '@/features/family/queries'
-import { ANIMALS, type Animal as AnimalId, type Toothbrush } from '@/features/family/schema'
+import { type Animal as AnimalId, ANIMALS, type Toothbrush } from '@/features/family/schema'
 import { drawAnimal } from '@/features/forest/animal-bag'
-import { ForestWeek, type DayStatus } from '@/features/forest/ForestWeek'
+import { type DayStatus, ForestWeek } from '@/features/forest/ForestWeek'
 import { dayLightForSlot, GROUND, seasonFor, SKY } from '@/features/forest/scenery'
 import { useForestSound } from '@/features/forest/use-forest-sound'
 import { ParentGateDialog } from '@/features/parent-gate/ParentGateDialog'

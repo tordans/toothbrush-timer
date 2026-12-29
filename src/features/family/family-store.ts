@@ -3,10 +3,10 @@ import { createJSONStorage, persist } from 'zustand/middleware'
 import { newId, nowIso } from '@/lib/id'
 import { brushingsFor } from './queries'
 import {
-  emptyFamilyState,
-  parseFamilyState,
   type Animal,
+  emptyFamilyState,
   type FamilyState,
+  parseFamilyState,
   type Settings,
   type Slot,
   type Toothbrush,

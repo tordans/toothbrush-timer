@@ -1,6 +1,6 @@
 import { create } from 'zustand'
 import { createJSONStorage, persist } from 'zustand/middleware'
-import { deletePhoto, listPhotos, uploadPhoto, type Photo, type UploadResult } from './api'
+import { deletePhoto, listPhotos, type Photo, uploadPhoto, type UploadResult } from './api'
 import { resizeImage } from './resize-image'
 
 type UploadProgress = {

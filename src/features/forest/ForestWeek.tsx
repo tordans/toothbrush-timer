@@ -1,4 +1,4 @@
-import { useEffect, useId, useState, type CSSProperties, type MouseEvent } from 'react'
+import { type CSSProperties, type MouseEvent, useEffect, useId, useState } from 'react'
 import type { Animal as AnimalId } from '@/features/family/schema'
 import { AnimalItem } from '@/features/photos/animal-items'
 import { ForestThoughtBubble } from '@/features/photos/ThoughtBubble'
@@ -7,19 +7,19 @@ import { Animal } from './Animal'
 import { PLANT_LIFETIME_MS, useMeadowActions, useMeadowPlants } from './meadow-store'
 import {
   Bush,
+  type DayLight,
   EveningLantern,
   Fern,
   Grass,
+  GROUND,
   MeadowFlower,
   MorningFlower,
   Mushroom,
   PineTree,
   Rock,
   RoundTree,
-  GROUND,
-  SKY,
-  type DayLight,
   type Season,
+  SKY,
 } from './scenery'
 
 export type DayStatus = {

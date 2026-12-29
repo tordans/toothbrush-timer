@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { mergeFamilyStates } from '@/features/family/merge'
-import { emptyFamilyState, parseFamilyState, type FamilyState } from '@/features/family/schema'
+import { emptyFamilyState, type FamilyState, parseFamilyState } from '@/features/family/schema'
 import type { Photo } from '@/features/photos/api'
 import {
   daysWithFieldsLeft,

@@ -8,16 +8,16 @@ import {
   besideCell,
   bitAt,
   bitSize,
-  CLEAR,
   cellOf,
+  CLEAR,
   fadeClear,
+  type Grid,
   lookTo,
   moverAt,
-  travel,
-  type Grid,
   type Play,
   type Point,
   type Stage,
+  travel,
 } from './reveal-motion'
 
 type Props = {

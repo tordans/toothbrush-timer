@@ -1,4 +1,4 @@
-import { ANIMALS, type Animal } from '@/features/family/schema'
+import { type Animal, ANIMALS } from '@/features/family/schema'
 
 /**
  * A small gate in front of the parents' area: a long German sentence that only a fluent reader

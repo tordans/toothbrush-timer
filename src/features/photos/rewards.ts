@@ -2,7 +2,7 @@ import { addDays, parseISO } from 'date-fns'
 import type { FamilyState } from '@/features/family/schema'
 import { weekDays, weekKey } from '@/lib/dates'
 import type { Photo } from './api'
-import { occasionsOfWeek, type OccasionId } from './occasions'
+import { type OccasionId, occasionsOfWeek } from './occasions'
 
 /**
  * Reward photos: each week (Monday to Sunday) the family gets one photo, covered at first. Every

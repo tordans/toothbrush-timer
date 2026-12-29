@@ -1,20 +1,20 @@
 import { getRouteApi, Link, useNavigate } from '@tanstack/react-router'
 import { subDays } from 'date-fns'
-import { useState, type ReactNode } from 'react'
+import { type ReactNode, useState } from 'react'
 import { twMerge } from 'tailwind-merge'
 import { ChevronLeft, FlossIcon, MoonIcon, SunIcon } from '@/components/icons'
 import { AnimalBadge, AnimalPicker, Button, Card, Toggle, ToothbrushPicker } from '@/components/ui'
 import { isPassphrase, passphraseWords } from '@/features/family/family-key'
 import {
+  type SyncStatus,
   useFamily,
   useFamilyActions,
   useFamilyKey,
   useLastSyncedAt,
   useSyncStatus,
-  type SyncStatus,
 } from '@/features/family/family-store'
 import { activeKids, brushingsFor, flossesFor, isFlossed } from '@/features/family/queries'
-import { SLOTS, type Animal as AnimalId, type Kid, type Toothbrush } from '@/features/family/schema'
+import { type Animal as AnimalId, type Kid, SLOTS, type Toothbrush } from '@/features/family/schema'
 import { ANIMAL_NAMES } from '@/features/forest/Animal'
 import { PhotoManager } from '@/features/photos/PhotoManager'
 import { ShortcutsGuide } from '@/features/photos/ShortcutsGuide'

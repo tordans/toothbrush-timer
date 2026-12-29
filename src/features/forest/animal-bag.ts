@@ -1,4 +1,4 @@
-import { ANIMALS, type Animal } from '@/features/family/schema'
+import { type Animal, ANIMALS } from '@/features/family/schema'
 
 const KEY = 'animal-bag'
 

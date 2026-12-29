@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { mergeFamilyStates, sameFamilyState } from '@/features/family/merge'
-import { emptyFamilyState, parseFamilyState, type FamilyState } from '@/features/family/schema'
+import { emptyFamilyState, type FamilyState, parseFamilyState } from '@/features/family/schema'
 
 const kid = (id: string, name: string, updatedAt: string, deleted?: boolean) => ({
   id,

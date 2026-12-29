@@ -1,4 +1,4 @@
-import { useId, type ReactNode } from 'react'
+import { type ReactNode, useId } from 'react'
 import type { Animal } from '@/features/family/schema'
 import { AnimalItemArt } from './animal-items'
 

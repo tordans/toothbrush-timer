@@ -1,7 +1,7 @@
 import { useEffect, useState, useSyncExternalStore } from 'react'
 import type { Animal } from '@/features/family/schema'
 import { brushingAudio } from '@/features/timer/audio'
-import { readForestSoundOn, saveForestSoundOn, type ForestMood } from './ambience'
+import { type ForestMood, readForestSoundOn, saveForestSoundOn } from './ambience'
 
 function subscribeVisibility(listener: () => void) {
   document.addEventListener('visibilitychange', listener)
