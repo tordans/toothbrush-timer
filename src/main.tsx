@@ -10,6 +10,11 @@ import { router } from './router'
 startSync()
 preventPinchZoomInHomeScreenApp()
 
+// After turning the iPhone, the Home Screen app can leave the page scrolled by the status bar's
+// height: everything sits too high, a band shows at the bottom and taps land beside the buttons.
+// The page never scrolls on purpose (index.css), so put it back to the top.
+window.addEventListener('resize', () => requestAnimationFrame(() => window.scrollTo(0, 0)))
+
 // Offline start on weak Wi-Fi. Only in the build: in dev it would cache Vite's modules.
 if (import.meta.env.PROD && 'serviceWorker' in navigator) {
   window.addEventListener('load', () => void navigator.serviceWorker.register('/sw.js'))
