@@ -3,9 +3,15 @@
 @tailwind utilities;
 
 html,
-body,
-#root {
+body {
   height: 100%;
+}
+
+/* Pinned to the screen: after turning an iPhone, a height of 100% can keep the old value for a
+   while and leave a band at the bottom; a fixed box always follows the screen. */
+#root {
+  position: fixed;
+  inset: 0;
 }
 
 /*

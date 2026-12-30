@@ -20,7 +20,7 @@ import { fromIsoDay, weekDays, weekKey, weekRangeLabel } from '@/lib/dates'
 const route = getRouteApi('/foto')
 
 /** Space between the photo and the edge of its area, in px. */
-const GAP = 12
+const GAP = 16
 
 /**
  * The photo of a week, uncovered field by field. In the current week the child picks covered
@@ -176,33 +176,36 @@ export function PhotoPage() {
         )}
       </aside>
 
-      <div
-        ref={area}
-        className="relative flex min-h-0 min-w-0 flex-1 items-center justify-center pb-[var(--safe-bottom)] landscape:pt-[var(--safe-top)]"
-      >
-        {info ? (
-          boardW > 0 && (
-            <PhotoBoard
-              url={url}
-              animal={animal}
-              cols={grid.cols}
-              rows={grid.rows}
-              aspect={aspect}
-              width={boardW}
-              height={boardH}
-              covered={covered}
-              marked={canMark ? marks : null}
-              onToggle={toggle}
-              run={run}
-              started={started}
-              onClearStart={(cell) => setStarted((s) => [...s, cell])}
-              onCleared={onCleared}
-              onFinish={onFinish}
-            />
-          )
-        ) : (
-          <NoPhoto animal={kid.animal} isCurrent={isCurrent} />
-        )}
+      {/* The safe areas pad the outside; the photo is measured and centred inside them. */}
+      <div className="flex min-h-0 min-w-0 flex-1 pb-[var(--safe-bottom)] landscape:pt-[var(--safe-top)]">
+        <div
+          ref={area}
+          className="relative flex min-h-0 min-w-0 flex-1 items-center justify-center"
+        >
+          {info ? (
+            boardW > 0 && (
+              <PhotoBoard
+                url={url}
+                animal={animal}
+                cols={grid.cols}
+                rows={grid.rows}
+                aspect={aspect}
+                width={boardW}
+                height={boardH}
+                covered={covered}
+                marked={canMark ? marks : null}
+                onToggle={toggle}
+                run={run}
+                started={started}
+                onClearStart={(cell) => setStarted((s) => [...s, cell])}
+                onCleared={onCleared}
+                onFinish={onFinish}
+              />
+            )
+          ) : (
+            <NoPhoto animal={kid.animal} isCurrent={isCurrent} />
+          )}
+        </div>
       </div>
     </main>
   )
