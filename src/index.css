@@ -7,11 +7,11 @@ body {
   height: 100%;
 }
 
-/* Pinned to the screen: after turning an iPhone, a height of 100% can keep the old value for a
-   while and leave a band at the bottom; a fixed box always follows the screen. */
+/* As tall as the visible screen: dvh follows turning the iPhone, where 100% could keep the old
+   height and leave a band at the bottom. Not position: fixed: in the Home Screen app iOS can
+   then miss taps near the edges after turning. */
 #root {
-  position: fixed;
-  inset: 0;
+  height: 100dvh;
 }
 
 /*
