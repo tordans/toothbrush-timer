@@ -46,8 +46,10 @@ export function BrushPage() {
   const { gong } = family.settings
   // The music button here only affects this brushing; the family setting stays as it is.
   const [music, setMusic] = useState(family.settings.music)
-  // Fixed when the page opens, so changing the setting on another phone does not jump the timer.
-  const [totalSeconds] = useState(() => brushingSeconds(kid?.toothbrush))
+  // Follows the setting until brushing starts (it may arrive by sync after the page opened), then
+  // stays fixed, so changing the setting on another phone does not jump a running timer.
+  const [fixedSeconds, setFixedSeconds] = useState<number | null>(null)
+  const totalSeconds = fixedSeconds ?? brushingSeconds(kid?.toothbrush)
 
   // Date of the brushing is fixed when the page opens (brushing across midnight stays "today").
   const [date] = useState(() => isoDay(new Date()))
@@ -129,6 +131,7 @@ export function BrushPage() {
   )
 
   const start = () => {
+    setFixedSeconds(totalSeconds)
     brushingAudio.startBrushing(music)
     void keepScreenOn()
     timer.start()
