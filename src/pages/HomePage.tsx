@@ -1,5 +1,5 @@
 import { getRouteApi, useNavigate } from '@tanstack/react-router'
-import { useRef, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { twMerge } from 'tailwind-merge'
 import {
   CalendarIcon,
@@ -23,7 +23,8 @@ import {
 } from '@/components/ui'
 import { useActiveKidId, useFamily, useFamilyActions } from '@/features/family/family-store'
 import { activeKids, isBrushed, isFlossed, isFlossOpen } from '@/features/family/queries'
-import type { Animal as AnimalId, Toothbrush } from '@/features/family/schema'
+import { ANIMALS, type Animal as AnimalId, type Toothbrush } from '@/features/family/schema'
+import { drawAnimal } from '@/features/forest/animal-bag'
 import { ForestWeek, type DayStatus } from '@/features/forest/ForestWeek'
 import { dayLightForSlot, GROUND, seasonFor, SKY } from '@/features/forest/scenery'
 import { useForestSound } from '@/features/forest/use-forest-sound'
@@ -405,6 +406,25 @@ function AnimalDialog({
   onPick: (animal: AnimalId) => void
   onClose: () => void
 }) {
+  // The random button runs the highlight over the animals, slowing down, and stops on the drawn one.
+  const [rolling, setRolling] = useState<AnimalId | null>(null)
+  const timers = useRef<ReturnType<typeof setTimeout>[]>([])
+  useEffect(() => () => timers.current.forEach(clearTimeout), [])
+  const roll = () => {
+    if (rolling) return
+    const target = drawAnimal(animal)
+    const start = ANIMALS.indexOf(animal)
+    // At least one full round, ending on the target.
+    const steps =
+      ANIMALS.length + ((ANIMALS.indexOf(target) - start + ANIMALS.length) % ANIMALS.length)
+    let at = 0
+    for (let i = 1; i <= steps; i++) {
+      at += 60 + i * i * 2
+      const a = ANIMALS[(start + i) % ANIMALS.length] as AnimalId
+      timers.current.push(setTimeout(() => setRolling(a), at))
+    }
+    timers.current.push(setTimeout(() => onPick(target), at + 700))
+  }
   return (
     <div
       className="absolute inset-0 flex overflow-y-auto bg-moss-950/40 pb-[max(0.75rem,var(--safe-bottom))] pl-[max(0.75rem,var(--safe-left))] pr-[max(0.75rem,var(--safe-right))] pt-[max(0.75rem,var(--safe-top))]"
@@ -428,7 +448,10 @@ function AnimalDialog({
             <CloseIcon className="h-6 w-6" />
           </button>
         </div>
-        <AnimalPicker value={animal} onChange={onPick} />
+        <AnimalPicker value={rolling ?? animal} onChange={(a) => !rolling && onPick(a)} />
+        <Button variant="secondary" className="self-center" onClick={roll} disabled={!!rolling}>
+          🎲 Zufall
+        </Button>
       </Card>
     </div>
   )
