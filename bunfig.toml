@@ -61,8 +61,3 @@ rules = { "typescript/no-non-null-assertion" = "off" }
 [[lint.overrides]]
 files = ["src/**"]
 rules = { "compat/compat" = "error" }
-
-# Finding from before the switch to `bun lint`: a hook runs after an early return. Fix the code and drop this override.
-[[lint.overrides]]
-files = ["src/pages/BrushPage.tsx"]
-rules = { "react/rules-of-hooks" = "off" }

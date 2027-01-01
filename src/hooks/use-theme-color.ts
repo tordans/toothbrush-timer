@@ -15,9 +15,12 @@ const MOSS_BAR = '#354722'
  *
  * `bottom` colours the lower half of the page background: where the Home Screen app shows a band
  * below the page (home indicator), it continues the ground instead of the sky.
+ *
+ * `null` keeps the defaults.
  */
-export function useThemeColor(color: string, bottom = color) {
+export function useThemeColor(color: string | null, bottom = color) {
   useEffect(() => {
+    if (!color) return
     const meta = document.querySelector<HTMLMetaElement>('meta[name="theme-color"]')
     if (meta) meta.content = color
     const background = `linear-gradient(${color} 50%, ${bottom} 50%) ${color}`

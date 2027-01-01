@@ -185,6 +185,11 @@ export function BrushPage() {
     return () => clearTimeout(id)
   }, [resting, navigate])
 
+  const evening = slot === 'evening'
+  // The top colours of the two backgrounds below (night and #bfe3f2). Before the early return, because
+  // the kid can be removed on another phone while this page is open.
+  useThemeColor(!kid || kid.deleted ? null : evening ? '#1f2347' : '#bfe3f2')
+
   if (!kid || kid.deleted) {
     return (
       <main className="flex h-full items-center justify-center p-4">
@@ -226,10 +231,7 @@ export function BrushPage() {
   const section = SECTIONS[position.sectionIndex]
   const corner = section ?? SECTIONS[0]
   const subject = kid ? ANIMAL_SUBJECTS[kid.animal] : 'Dein Tier'
-  const evening = slot === 'evening'
   const done = phase === 'done' && !flossing
-  // The top colours of the two backgrounds below (night and #bfe3f2).
-  useThemeColor(evening ? '#1f2347' : '#bfe3f2')
 
   return (
     <main
