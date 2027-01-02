@@ -93,6 +93,23 @@ function hopPath(from: Point, to: Point, n: number, h: number, s: number): Keyfr
 }
 
 /**
+ * How each animal hops: length of one hop (relative to its size), height, time and squash. The
+ * squirrel scampers low and quick, the deer takes long, light leaps, the frog big springy jumps.
+ */
+const STANDARD_HOP = { step: 0.8, height: 0.28, ms: 260, squash: 0.06 }
+const GAIT: Record<Animal, typeof STANDARD_HOP> = {
+  fox: STANDARD_HOP,
+  hedgehog: STANDARD_HOP,
+  owl: STANDARD_HOP,
+  rabbit: STANDARD_HOP,
+  squirrel: { step: 0.7, height: 0.18, ms: 190, squash: 0.06 },
+  bear: STANDARD_HOP,
+  koala: STANDARD_HOP,
+  deer: { step: 1.2, height: 0.34, ms: 380, squash: 0.03 },
+  frog: { step: 1, height: 0.4, ms: 320, squash: 0.12 },
+}
+
+/**
  * Moves the animal: the owl flies in one arc, everyone else hops. Between two hops `keepGoing`
  * may stop the trip, so the animal can turn to a new goal. Returns where the animal stands.
  */
@@ -128,23 +145,22 @@ export async function travel(
     ])
     return to
   }
-  const quick = animal === 'squirrel'
-  const n = Math.max(1, Math.round(dist / (s * (quick ? 0.7 : 0.8))))
-  const hop = quick ? 190 : 260
+  const gait = GAIT[animal]
+  const n = Math.max(1, Math.round(dist / (s * gait.step)))
   let at = from
   for (let k = 1; k <= n; k++) {
     const next = { x: from.x + (dx * k) / n, y: from.y + ((to.y - from.y) * k) / n }
     await Promise.all([
-      play(els.mover, hopPath(at, next, 1, s * (quick ? 0.18 : 0.28), s), { duration: hop }),
+      play(els.mover, hopPath(at, next, 1, s * gait.height, s), { duration: gait.ms }),
       play(
         els.body,
         [
           { transform: 'none' },
-          { transform: 'scale(0.94, 1.06)', offset: 0.3 },
-          { transform: 'scale(1.06, 0.92)', offset: 0.9 },
+          { transform: `scale(${1 - gait.squash}, ${1 + gait.squash})`, offset: 0.3 },
+          { transform: `scale(${1 + gait.squash}, ${1 - gait.squash * 1.3})`, offset: 0.9 },
           { transform: 'none' },
         ],
-        { duration: hop },
+        { duration: gait.ms },
       ),
     ])
     at = next
@@ -659,6 +675,146 @@ export const CLEAR: Record<Animal, (st: Stage) => Promise<Point>> = {
         ),
     ])
     await straighten(st, 'rotate(-10deg)')
+    return st.pos
+  },
+
+  // Sniffs at the dandelion clock; the seeds lift off and float up and away on the breeze.
+  deer: async (st) => {
+    const { cell } = st
+    const toward = -cell.side
+    const mouth = mouthOf(st.pos, st.s, toward)
+    const [clock, ...seeds] = st.bits
+    show(clock!, heroStart(st))
+    await lean(st, -14, 220)
+    await Promise.all([
+      // two little sniffs
+      st.play(
+        st.body,
+        [
+          { transform: 'rotate(-14deg)' },
+          { transform: `rotate(-17deg) translateY(${st.s * 0.02}px)` },
+          { transform: 'rotate(-14deg)' },
+        ],
+        { duration: 260, iterations: 2 },
+      ),
+      st.play(
+        st.piece,
+        [
+          { opacity: 1, transform: 'none' },
+          { opacity: 1, transform: 'none', offset: 0.3 },
+          { opacity: 0, transform: `translateY(${-cell.h * 0.35}px) scale(1.05)` },
+        ],
+        { duration: 1100, easing: 'ease-in' },
+      ),
+      st.play(
+        clock!,
+        [
+          { transform: heroStart(st), opacity: 1 },
+          { transform: bitAt(mouth, st.b, st.hero.scale * 0.9), opacity: 1, offset: 0.35 },
+          {
+            transform: bitAt(
+              { x: mouth.x - toward * cell.w * 0.3, y: mouth.y - cell.h * 0.9 },
+              st.b,
+              0.4,
+              30,
+            ),
+            opacity: 0,
+          },
+        ],
+        { duration: 1200, easing: 'ease-in-out' },
+      ),
+      ...seeds.slice(0, 3).map((seed, i) => {
+        const from = spotIn(cell, i)
+        const to = {
+          x: from.x + toward * cell.w * (0.4 + i * 0.25),
+          y: from.y - cell.h * (1 + i * 0.2),
+        }
+        show(seed, bitAt(from, st.b, 0.6))
+        seed.style.opacity = '0'
+        return st.play(
+          seed,
+          [
+            { transform: bitAt(from, st.b, 0.6, 0), opacity: 0 },
+            { opacity: 1, offset: 0.2 },
+            {
+              transform: bitAt(
+                { x: (from.x + to.x) / 2 - toward * cell.w * 0.15, y: (from.y + to.y) / 2 },
+                st.b,
+                0.6,
+                -15,
+              ),
+              offset: 0.6,
+            },
+            { transform: bitAt(to, st.b, 0.5, 15), opacity: 0 },
+          ],
+          { duration: 1100, delay: 250 + i * 120, easing: 'ease-out' },
+        )
+      }),
+    ])
+    await straighten(st, 'rotate(-14deg)', 220)
+    return st.pos
+  },
+
+  // Jumps right into the field with a splash; the ripples wash it away, then it hops back out.
+  frog: async (st) => {
+    const { s, cell } = st
+    const into = { x: cell.cx, y: cell.cy + cell.h * 0.35 }
+    const [lily, ...ripples] = st.bits
+    show(lily!, heroStart(st))
+    lookTo(st.face, into.x - st.pos.x)
+    await st.play(st.mover, hopPath(st.pos, into, 1, s * 0.45, s), {
+      duration: 380,
+      easing: 'ease-in-out',
+    })
+    await Promise.all([
+      // the splash landing
+      st.play(
+        st.body,
+        [
+          { transform: 'none' },
+          { transform: 'scale(1.12, 0.86)', offset: 0.25 },
+          { transform: 'scale(0.96, 1.04)', offset: 0.6 },
+          { transform: 'none' },
+        ],
+        { duration: 420 },
+      ),
+      st.play(
+        st.piece,
+        [
+          { opacity: 1, transform: 'none' },
+          { opacity: 0.6, transform: 'scale(0.9)', offset: 0.4 },
+          { opacity: 0, transform: 'scale(0.6)' },
+        ],
+        { duration: 700, easing: 'ease-out' },
+      ),
+      st.play(
+        lily!,
+        [
+          { transform: heroStart(st), opacity: 1 },
+          { transform: bitAt(st.hero, st.b, st.hero.scale * 0.9, st.hero.rot + 15), opacity: 1 },
+          { transform: bitAt(st.hero, st.b, st.hero.scale * 0.4, st.hero.rot - 10), opacity: 0 },
+        ],
+        { duration: 700, easing: 'ease-in' },
+      ),
+      ...ripples.slice(0, 3).map((ring, i) => {
+        const at = { x: into.x, y: into.y - s * 0.05 }
+        show(ring, bitAt(at, st.b, 0.4))
+        return st.play(
+          ring,
+          [
+            { transform: bitAt(at, st.b, 0.4), opacity: 1 },
+            { transform: bitAt(at, st.b, 2.4 + i * 0.6), opacity: 0 },
+          ],
+          { duration: 800, delay: i * 180, easing: 'ease-out' },
+        )
+      }),
+    ])
+    lookTo(st.face, st.pos.x - into.x)
+    await st.play(st.mover, hopPath(into, st.pos, 1, s * 0.35, s), {
+      duration: 340,
+      easing: 'ease-in-out',
+    })
+    lookTo(st.face, into.x - st.pos.x)
     return st.pos
   },
 }

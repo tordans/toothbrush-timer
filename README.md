@@ -18,7 +18,7 @@ corners. UI in German. Home: <https://brush.ingsparks.de> (name: [docs/naming.md
   brushing a child uncovers four of its 56 fields. One photo is used up per week. Parents see a
   calendar-week plan, pin a photo to a week (for example Nikolaus) or leave the order to the app.
   Without uploaded photos the feature does not exist.
-- **Several children,** each with an animal: fox, hedgehog, owl, rabbit, squirrel, bear, koala. Every animal has its own song. Personas: [docs/animals.md](docs/animals.md).
+- **Several children,** each with an animal: fox, hedgehog, owl, rabbit, squirrel, bear, koala, deer, frog. Every animal has its own song. Personas: [docs/animals.md](docs/animals.md).
 - **For parents** (hold the gear for a second): children, correcting the last two weeks, sound,
   reward photos, connecting phones.
 

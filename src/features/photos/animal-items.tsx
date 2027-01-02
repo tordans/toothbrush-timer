@@ -11,6 +11,8 @@ import type { Animal } from '@/features/family/schema'
  * - rabbit: grass with clover; nibbles it down
  * - bear: blueberry bushes; eats the berries
  * - koala: eucalyptus; munches the leaves
+ * - deer: dandelion clocks in a golden meadow; sniffs, and the seeds float away
+ * - frog: a pond with water lilies; jumps in with a splash, the ripples wash the field away
  */
 
 /** The item of an animal, drawn in a 40×40 box. */
@@ -132,6 +134,45 @@ const ITEM_ART: Record<Animal, React.ReactNode> = {
         strokeWidth="1.6"
         strokeLinecap="round"
       />
+    </g>
+  ),
+  // A dandelion clock: a round puff of seeds on a thin stem.
+  deer: (
+    <g>
+      <path
+        d="M20 20 C20 27 19 32 17 38"
+        fill="none"
+        stroke="#7a9a4a"
+        strokeWidth="2"
+        strokeLinecap="round"
+      />
+      <circle cx="20" cy="15" r="12" fill="#ffffff" opacity="0.9" />
+      {[0, 45, 90, 135, 180, 225, 270, 315].map((r) => (
+        <path
+          key={r}
+          transform={`rotate(${r} 20 15)`}
+          d="M20 15 L20 5"
+          stroke="#d9d4c4"
+          strokeWidth="1.2"
+          strokeLinecap="round"
+        />
+      ))}
+      <circle cx="20" cy="15" r="2.5" fill="#b9a873" />
+    </g>
+  ),
+  // A pink water lily on its round pad.
+  frog: (
+    <g>
+      <path d="M20 21 L36 18 A16 11 0 1 1 33 14 Z" fill="#5c9e4a" />
+      {[-50, -25, 0, 25, 50].map((r) => (
+        <path
+          key={r}
+          transform={`rotate(${r} 20 22)`}
+          d="M20 22 C15 16 16 9 20 6 C24 9 25 16 20 22 Z"
+          fill={r === 0 ? '#f7bfd2' : '#f08fb1'}
+        />
+      ))}
+      <circle cx="20" cy="19" r="2.6" fill="#ffd96b" />
     </g>
   ),
 }

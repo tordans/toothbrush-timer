@@ -14,7 +14,7 @@ export function drawAnimal(current: Animal): Animal {
   } catch {
     // a broken bag is simply refilled
   }
-  // All seven go into the bag. The animal of the moment stays in it for later; when it is the only
+  // All animals go into the bag. The animal of the moment stays in it for later; when it is the only
   // one left, it counts as drawn and the bag is filled anew.
   if (bag.every((a) => a === current)) bag = shuffle([...ANIMALS])
   const next = bag.find((a) => a !== current) as Animal

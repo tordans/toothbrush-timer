@@ -65,7 +65,7 @@ export function AnimalPicker({
   onChange: (animal: AnimalId) => void
 }) {
   return (
-    // Flex with centered wrapping: seven animals leave a short last row, which then sits in the middle.
+    // Flex with centered wrapping: nine animals leave a short last row, which then sits in the middle.
     <div
       lang="de"
       className="flex flex-wrap justify-center gap-2 sm:gap-3"
@@ -80,7 +80,7 @@ export function AnimalPicker({
           aria-checked={value === animal}
           onClick={() => onChange(animal)}
           className={twMerge(
-            'flex w-[calc((100%-1rem)/3)] min-w-0 cursor-pointer touch-manipulation select-none flex-col items-center gap-1 rounded-3xl border-4 p-2 transition active:scale-95 sm:w-[calc((100%-2.25rem)/4)] sm:p-3 [@media(max-height:500px)]:p-2',
+            'flex w-[calc((100%-1rem)/3)] min-w-0 cursor-pointer touch-manipulation select-none flex-col items-center gap-1 rounded-3xl border-4 p-2 transition active:scale-95 sm:w-[calc((100%-3rem)/5)] sm:p-3 [@media(max-height:500px)]:p-2',
             value === animal
               ? 'border-sun bg-white text-bark-900 shadow-md'
               : 'border-transparent bg-moss-50 text-bark-700',

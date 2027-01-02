@@ -3,7 +3,7 @@ import { type Animal, ANIMALS } from '@/features/family/schema'
 /**
  * A small gate in front of the parents' area: a long German sentence that only a fluent reader
  * understands asks for one animal by a feature, never by name. Each feature belongs to exactly
- * one of the seven animals and is not something a small child can guess from the drawing alone.
+ * one of the animals and is not something a small child can guess from the drawing alone.
  */
 const INTRO = 'Bitte tippe auf das Tier,'
 
@@ -16,6 +16,8 @@ const FEATURES: Record<Animal, string> = {
   squirrel: 'das einen langen, buschigen Schwanz hat und Nüsse für den Winter versteckt.',
   bear: 'das den Winter in einer Höhle verschläft und für Honig sogar in einen Bienenstock greift.',
   koala: 'das aus Australien kommt, fast den ganzen Tag schläft und nur Eukalyptusblätter frisst.',
+  deer: 'dessen Junge weiße Tupfen im Fell tragen und das bei Gefahr mit weiten Sprüngen in den Wald flieht.',
+  frog: 'das als Kaulquappe im Teich zur Welt kommt und mit seiner langen, klebrigen Zunge Fliegen fängt.',
 }
 
 export type GateQuestion = { answer: Animal; text: string }

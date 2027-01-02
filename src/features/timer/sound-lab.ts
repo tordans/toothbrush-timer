@@ -14,6 +14,8 @@ const NAMES: Record<Animal, string> = {
   squirrel: 'Eichhörnchen',
   bear: 'Bär',
   koala: 'Koala',
+  deer: 'Reh',
+  frog: 'Frosch',
 }
 
 function button(label: string, onClick: () => void) {

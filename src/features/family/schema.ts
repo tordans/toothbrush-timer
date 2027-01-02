@@ -1,6 +1,16 @@
 import { z } from 'zod'
 
-export const ANIMALS = ['fox', 'hedgehog', 'owl', 'rabbit', 'squirrel', 'bear', 'koala'] as const
+export const ANIMALS = [
+  'fox',
+  'hedgehog',
+  'owl',
+  'rabbit',
+  'squirrel',
+  'bear',
+  'koala',
+  'deer',
+  'frog',
+] as const
 const animalSchema = z.enum(ANIMALS)
 export type Animal = z.infer<typeof animalSchema>
 

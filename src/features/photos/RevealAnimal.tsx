@@ -302,6 +302,21 @@ const EXTRA_BIT: Record<AnimalId, React.ReactNode> = {
     </g>
   ),
   koala: <AnimalItemArt animal="koala" />,
+  // one dandelion seed with its little parachute
+  deer: (
+    <g stroke="#f4f1e6" strokeWidth="1.4" strokeLinecap="round" fill="none">
+      <path d="M20 34 L20 18" />
+      <path d="M20 18 L12 10 M20 18 L16 8 M20 18 L20 7 M20 18 L24 8 M20 18 L28 10" />
+      <circle cx="20" cy="35" r="1.6" fill="#b9a873" stroke="none" />
+    </g>
+  ),
+  // a ring of ripples on the water
+  frog: (
+    <g fill="none" stroke="#dff3f5" strokeLinecap="round">
+      <ellipse cx="20" cy="20" rx="16" ry="9" strokeWidth="2.2" opacity="0.8" />
+      <ellipse cx="20" cy="20" rx="9" ry="5" strokeWidth="1.8" opacity="0.6" />
+    </g>
+  ),
 }
 
 /** Where rolled-up leaves sit on the hedgehog's spines, in the 100×100 drawing. */

@@ -1,7 +1,7 @@
 # The animals: profiles and personas
 
-The child brushes with one of seven animals: Fuchs, Igel, Eule, Hase, Eichhörnchen, Bär and
-Koala. Each has its own drawing, song, corner jingle, photo cover and way of clearing a field,
+The child brushes with one of nine animals: Fuchs, Igel, Eule, Hase, Eichhörnchen, Bär, Koala,
+Reh and Frosch. Each has its own drawing, song, corner jingle, photo cover and way of clearing a field,
 and more animal-specific things will follow.
 
 This document is the shared basis for that work: drawings, objects, sounds, music and
@@ -38,8 +38,9 @@ German terms are kept where the child sees or hears them (animal names, item nam
   instrument, ending on a C. It says "next corner" without breaking the song. Each animal has its
   own rhythm and its own last step into that C, because children recognise a tune before a timbre:
   owl B→C (half step), koala A→C (third), fox G→C (fourth), rabbit F→C (fifth), bear E→C (sixth),
-  squirrel C→C' (octave), hedgehog C–C (the same note twice). A new animal takes an ending no one
-  has.
+  squirrel C→C' (octave), hedgehog C–C (the same note twice), deer D→C' (a seventh). The frog is
+  the one that ends from above: it jumps up to D and plops down a whole step into the C. A new
+  animal takes an ending no one has.
 - Jingles and bells play on their own sound bus: they also sound when the music is off. While a
   jingle plays, the music steps back to about 40 % and returns over half a second.
 - Each loop's last bar is a G chord, so the loop returns home without a seam.
@@ -493,6 +494,121 @@ away.
 - It hugs the toothbrush handle with both paws.
 - A yawn as its sleepy sound at the end of an evening brushing.
 
+## Reh (deer)
+
+**In one sentence:** the gentle, graceful fawn who leaps light as a feather through the meadow.
+
+**Character and quirks**
+
+- Gentle, a little dreamy, with big soft eyes; notices every small thing.
+- Light on its feet: long, floating leaps instead of hops.
+- Sniffs at flowers; loves dandelion clocks and watching the seeds fly.
+- At home at the edge of the forest, in the golden evening meadow.
+
+**Look**
+
+- Palette: body `#d4a06a`, head `#ddab75`, ears and legs `#c8915b` with pink insides `#f3c9a8`,
+  muzzle, belly, tail and the fawn's spots `#fbeedd`, hooves `#6b4527`.
+- Shapes: long leaf-shaped ears reaching out to the sides; a round head with a light muzzle; white
+  spots on the body; slim front legs with small hooves; a short white tail on the right.
+- At 56 px: the two sideways ears and the spots. It is lighter and more golden than the fox and
+  the squirrel, and warmer than the rabbit; keep it that way.
+
+**Movement**
+
+- General: long, light leaps (`GAIT` in `reveal-motion.ts`: 1.2 sizes per leap, 380 ms, little
+  squash), the fewest jumps per distance.
+- Signature gesture: **sniff and drift**: leans in, sniffs twice at the dandelion clock, and the
+  seeds lift off and float up and away on the breeze (about 1.6 s).
+- Joy: a light leap with its head up. Rest: legs folded under, ears turning.
+- Done: crouches, then one long, floating leap, leaning into it, and lands softly (1.8 s); the
+  light comes on at the top.
+
+**Sound and music**
+
+- Today: "Reh", 180 eighths per minute, C – Dm – F – G. A harp ripples each chord up over two
+  octaves and breathes for two eighths; a slow tune above it takes leaps of a sixth; a soft long
+  bass. Jingle: G, a dip to D, then the long leap of a seventh up to C5.
+- Feel: flowing, airy, rippling.
+- Intervals: broken chords, leaps of a sixth and seventh, landing softly by step.
+- Register: middle to high (C4–A5), the harp rings long.
+- New sounds: tap = one harp note; happy = a quick ripple up; sleepy = a slow falling sixth.
+
+**Favourite things and objects**
+
+- Item: **Pusteblume** (dandelion clock, white with a `#b9a873` centre). Cover: a golden evening
+  meadow `#c9ad55` with grass strokes and white seed heads.
+- More: daisies, a clear brook, ferns, a mossy clearing, the first snowdrops.
+
+**Do and don't**
+
+- Do: light, gentle, graceful; floating seeds.
+- Don't: antlers or a big stag; it is a fawn. Never startled or fleeing.
+- Don't: heavy, thumping sounds.
+
+**Ideas for later**
+
+- A few dandelion seeds drift past in the forest after an evening brushing.
+- Its ears turn towards the corner jingle.
+
+## Frosch (frog)
+
+**In one sentence:** the cheerful, springy pond friend who jumps in with a splash.
+
+**Character and quirks**
+
+- Cheerful and a little silly; the biggest grin of all.
+- Sits very still, then jumps all at once.
+- Says "quak" (rib-bit) when happy.
+- Lives at the forest pond, among water lilies.
+
+**Look**
+
+- Palette: body `#7dbb5a`, folded back legs `#6aab4c`, feet `#5e9a42`, belly `#e6f2c4`, eye
+  rings `#f4f8e6`.
+- Shapes: a wide, flat head with the eyes sitting on two bumps on top; a very wide smile and two
+  tiny nostrils instead of a nose; big folded back legs at the sides and webbed feet.
+- At 56 px: the two eye bumps and the wide green shape. It is the only green animal; keep it.
+
+**Movement**
+
+- General: big springy jumps with the most squash and stretch (`GAIT`: 1 size per jump, high,
+  320 ms, 12 % squash).
+- Signature gesture: **splash**: jumps right into the middle of the field, lands with a squash,
+  the water lily bobs and sinks, rings of ripples spread and wash the field away, then it hops
+  back out (about 1.5 s).
+- Joy: a jump on the spot. Rest: sitting very still, throat gently pulsing.
+- Done: two springy jumps, squashing flat on each landing, the second one higher (1.7 s); the
+  light comes on at the top of the second.
+
+**Sound and music**
+
+- Today: "Frosch", 168 eighths per minute, C – C – F – G. A soft bass croaks "rib-bit" twice a
+  bar (two short notes sliding down a little), a kalimba jumps in fourths and fifths, and now and
+  then a drop of water plips high above. Jingle: a croak, the kalimba jumps G – C – D, then plops
+  down a step into C5 with a drop of water.
+- Feel: bouncy but unhurried, with pauses between jumps.
+- Intervals: fourths and fifths as jumps, steps to land.
+- Register: middle (E4–A5) for the kalimba, the croak low.
+- New sounds: tap = a plip; happy = rib-bit plus a kalimba jump; sleepy = one slow, low croak.
+
+**Favourite things and objects**
+
+- Item: **Seerose** (pink water lily `#f08fb1` on a round pad `#5c9e4a`). Cover: a calm pond
+  `#4a8a93` with lily pads and rings of ripples.
+- More: a lily pad, reeds, a dragonfly (only watched, never caught), rain, a little rock to sit on.
+
+**Do and don't**
+
+- Do: jump, splash, grin.
+- Don't: catching flies or the tongue; nothing is eaten.
+- Don't: slimy, warty or "yucky"; it is smooth and friendly.
+
+**Ideas for later**
+
+- Rain evenings: a few rings of ripples on the forest pond.
+- Its throat puffs up on each croak of the song.
+
 ## Contrast table
 
 | Animal       | Tempo (eighths/min) | Main instrument    | Movement verb | Signature colour | Item            | Energy |
@@ -504,9 +620,12 @@ away.
 | Eichhörnchen | 200                 | Marimba            | scamper       | `#c4633a`        | Haselnuss       | high   |
 | Bär          | 176                 | Ukulele, whistle   | lumber        | `#9a6644`        | Blaubeeren      | medium |
 | Koala        | 152                 | Breathy flute, pad | sway, cling   | `#b4b9be`        | Eukalyptusblatt | low    |
+| Reh          | 180                 | Harp               | leap, drift   | `#d4a06a`        | Pusteblume      | medium |
+| Frosch       | 168                 | Kalimba, croak     | jump, splash  | `#7dbb5a`        | Seerose         | medium |
 
 Keep the pairs that are close apart: Fuchs and Eichhörnchen (orange, big tail, high energy),
-Hase and Koala (pale grey), Igel and Bär (brown), Eule and Koala (calm). A new element should
+Hase and Koala (pale grey), Igel and Bär (brown), Eule and Koala (calm), Reh with Fuchs and
+Eichhörnchen (warm brown; the deer is lighter and golden), Frosch and Hase (springy jumps). A new element should
 widen these differences, not narrow them.
 
 ## Where it lives in the code
@@ -519,7 +638,7 @@ widen these differences, not narrow them.
 | Audio playback                           | `src/features/timer/audio.ts`                              |
 | Items (40×40)                            | `src/features/photos/animal-items.tsx`                     |
 | Photo cover texture per animal           | `src/features/photos/PhotoCover.tsx` (`COVER_STYLE`)       |
-| Hopping, flying and clearing motions     | `src/features/photos/reveal-motion.ts` (`travel`, `CLEAR`) |
+| Hopping, flying and clearing motions     | `src/features/photos/reveal-motion.ts` (`GAIT`, `CLEAR`)   |
 | Reveal sequence, flying bits             | `src/features/photos/RevealAnimal.tsx` (`EXTRA_BIT`)       |
 | Thought bubble with the item             | `src/features/photos/ThoughtBubble.tsx`                    |
 | Shared CSS animations (bob, wave, cheer) | `tailwind.config.ts`, `src/index.css`                      |
@@ -537,8 +656,9 @@ widen these differences, not narrow them.
   the tail on the right so mirroring works.
 - **Hedgehog hops.** In `travel` the hedgehog hops like the others; its persona trundles. A low,
   quick scurry (like the squirrel's, but flatter) would fit better.
-- **Bear and koala hop at the standard speed.** Only the squirrel (quicker) and the owl (flying)
-  travel differently. A slower, heavier hop for the bear and a slow climb-like move for the koala
+- **Bear and koala hop at the standard speed.** Only the squirrel (quicker), the deer (long
+  leaps), the frog (springy jumps) and the owl (flying) travel differently; `GAIT` makes this a
+  one-line change. A slower, heavier hop for the bear and a slow climb-like move for the koala
   would match their songs.
 - **Brushing moves are the same for all animals.** Bob, wave and corner glide do not express any
   persona yet; only the "Fertig!" moment does.

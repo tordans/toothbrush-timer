@@ -266,6 +266,61 @@ const COVER_STYLE: Record<Animal, CoverStyle> = {
       )
     },
   },
+  // A golden evening meadow: soft grass strokes and white dandelion clocks.
+  deer: {
+    base: '#c9ad55',
+    heroHalo: '#fff3c4',
+    density: 7,
+    hero: 0.5,
+    heroShadow: true,
+    decor: (r, x, y, c) => {
+      const clock = r() < 0.18
+      const h = c * (0.12 + r() * 0.1)
+      const lean = (r() - 0.5) * h * 0.8
+      return (
+        <g>
+          <path
+            d={`M${x} ${y} q${lean * 0.3} ${-h * 0.6} ${lean} ${-h}`}
+            fill="none"
+            stroke={pick(r, ['#a8913f', '#d8c06a', '#8f8a3a', '#e3cf80'])}
+            strokeWidth={c * 0.025}
+            strokeLinecap="round"
+          />
+          {clock && <circle cx={x + lean} cy={y - h} r={c * 0.06} fill="#fffdf4" opacity="0.85" />}
+        </g>
+      )
+    },
+  },
+  // A calm pond: round lily pads and a few rings of ripples.
+  frog: {
+    base: '#4a8a93',
+    heroHalo: '#d7f0ee',
+    density: 4,
+    hero: 0.55,
+    heroShadow: false,
+    decor: (r, x, y, c) => {
+      const rad = c * (0.1 + r() * 0.09)
+      const turn = r() * 360
+      return r() < 0.3 ? (
+        <ellipse
+          cx={x}
+          cy={y}
+          rx={rad * 1.4}
+          ry={rad * 0.7}
+          fill="none"
+          stroke="#8fc6cc"
+          strokeWidth={c * 0.015}
+          opacity="0.7"
+        />
+      ) : (
+        <path
+          transform={`translate(${x} ${y}) rotate(${turn}) scale(${rad})`}
+          d="M0 0 L1 -0.25 A1 1 0 1 1 0.9 -0.45 Z"
+          fill={pick(r, ['#5c9e4a', '#6aab55', '#4f8d40'])}
+        />
+      )
+    },
+  },
 }
 
 /** Where the item lies on a field: centre (0..1 within the field), turn and size. */

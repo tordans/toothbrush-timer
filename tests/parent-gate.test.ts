@@ -14,7 +14,7 @@ describe('parent gate', () => {
   })
 
   it('never names an animal in its sentence', () => {
-    const names = ['fuchs', 'igel', 'eule', 'hase', 'eichhörnchen', 'bär', 'koala']
+    const names = ['fuchs', 'igel', 'eule', 'hase', 'eichhörnchen', 'bär', 'koala', 'reh', 'frosch']
     for (const { text } of GATE_QUESTIONS) {
       for (const name of names) expect(text.toLowerCase()).not.toMatch(new RegExp(`\\b${name}\\b`))
     }
@@ -35,7 +35,7 @@ describe('parent gate', () => {
     }
   })
 
-  it('shuffles all seven animals without losing one', () => {
+  it('shuffles all animals without losing one', () => {
     let seed = 1
     const random = () => {
       seed = (seed * 16807) % 2147483647

@@ -432,10 +432,10 @@ function AnimalDialog({
         if (e.target === e.currentTarget) onClose()
       }}
     >
-      {/* All seven animals at once, also on a phone in landscape: the card is never wider than
-          two rows of four tiles fit into the screen's height (18.5rem: the margins, the heading and
+      {/* All nine animals at once, also on a phone in landscape: the card is never wider than
+          two rows of five tiles fit into the screen's height (18.5rem: the margins, the heading and
           the tiles' padding and names). */}
-      <Card className="m-auto flex w-full max-w-[min(42rem,calc(200vh-18.5rem))] animate-fadein flex-col gap-3 p-4 sm:p-5 supports-[height:1dvh]:max-w-[min(42rem,calc(200dvh-18.5rem))]">
+      <Card className="m-auto flex w-full max-w-[min(42rem,calc(250vh-23rem))] animate-fadein flex-col gap-3 p-4 sm:p-5 supports-[height:1dvh]:max-w-[min(42rem,calc(250dvh-23rem))]">
         <div className="flex items-start justify-between gap-3">
           <h2 className="text-2xl font-extrabold">Wer putzt mit dir, {name}?</h2>
           {/* Tapping an animal takes it at once; this only closes without a change. */}

@@ -9,7 +9,8 @@ import type { Animal } from '@/features/family/schema'
  * Every jingle rises and ends on a C, but each animal has its own rhythm and its own last step into
  * that C, so a child can tell them apart by the tune and not only by the sound:
  * owl B→C (half step), koala A→C (third), fox G→C (fourth), rabbit F→C (fifth), bear E→C (sixth),
- * squirrel C→C' (octave jump), hedgehog C–C (the same note twice).
+ * squirrel C→C' (octave jump), hedgehog C–C (the same note twice), deer D→C' (a seventh leap).
+ * The frog is the one exception: it jumps up to D and plops down a whole step into the C.
  */
 
 /** MIDI note number to Hz (69 = A4 = 440 Hz). */
@@ -699,6 +700,148 @@ const koala: Song = {
   },
 }
 
+// Reh: a harp, light and graceful. Broken chords ripple up over two octaves like a gust through
+// the grass, and a slow tune takes long leaps of a sixth, as a deer leaps. C – Dm – F – G.
+/** Harp string: a pure tone with a soft octave that fades first, and a long ring. */
+function harp(v: Voices, midi: number, t: number, level: number, echo = true) {
+  const f = hz(midi)
+  const body = envelope(v, t, level, 0.006, 1.6)
+  const shine = envelope(v, t, level * 0.3, 0.004, 0.4)
+  sine(v, f, t, t + 1.7, body)
+  sine(v, f * 2, t, t + 0.5, shine)
+  for (const env of [body, shine]) {
+    env.connect(v.out)
+    if (echo) env.connect(v.echo)
+  }
+}
+
+const DEER_PROGRESSION: Chord[] = ['C', 'Dm', 'F', 'G']
+/** Which chord tone rings on each eighth: up through two octaves, then a breath. */
+const DEER_RIPPLE = [1, 2, 3, 13, 14, 15, R, R]
+const DEER_TUNE_A = [
+  [76, R, R, R, 72, R, R, R],
+  [77, R, R, R, 74, R, 69, R],
+  [72, R, R, R, 81, R, R, R],
+  [79, R, R, R, 74, R, R, R],
+]
+const DEER_TUNE_B = [
+  [67, R, 76, R, R, R, 79, R],
+  [69, R, 77, R, R, R, 74, R],
+  [72, R, 81, R, R, R, 77, R],
+  [71, R, 79, R, 74, R, R, R],
+]
+const DEER_TEMPO = 180
+const deer: Song = {
+  eighthsPerMinute: DEER_TEMPO,
+  progression: DEER_PROGRESSION,
+  step(v, step, t) {
+    const bar = Math.floor(step / 8)
+    const beat = step % 8
+    const chord = CHORDS[chordAt(deer, step)]
+    const ripple = DEER_RIPPLE[beat]
+    if (ripple != null) {
+      const tone = ripple > 10 ? chord[ripple - 12]! + 12 : chord[ripple]!
+      harp(v, tone, t, 0.05, false)
+    }
+    const tune = Math.floor(step / 32) % 2 === 0 ? DEER_TUNE_A : DEER_TUNE_B
+    const note = tune[bar % tune.length]?.[beat]
+    if (note != null) harp(v, note, t, 0.11)
+    if (beat === 0) bass(v, chord[0], t, 0.1, 1.2)
+    if (beat === 4) bass(v, chord[0] + 7, t, 0.06, 0.8)
+  },
+  jingle(v, t, eighth) {
+    // A light step on G, a dip to D, then the long leap of a seventh up to C.
+    harp(v, 67, t, 0.15)
+    harp(v, 62, t + 2 * eighth, 0.14)
+    harp(v, 72, t + 3 * eighth, 0.2)
+    harp(v, 60, t + 3 * eighth, 0.06, false)
+    return 3
+  },
+}
+
+// Frosch: a kalimba by the pond. The bass croaks "rib-bit" twice a bar, a drop of water plips now
+// and then, and the tune jumps in fourths and fifths, like a frog from pad to pad. C – C – F – G.
+/** Kalimba tine: a round plucked tone with a short metallic click. */
+function kalimba(v: Voices, midi: number, t: number, level: number, echo = false) {
+  const f = hz(midi)
+  const body = envelope(v, t, level, 0.003, 0.9)
+  const click = envelope(v, t, level * 0.2, 0.002, 0.06)
+  sine(v, f, t, t + 1, body)
+  sine(v, f * 4, t, t + 0.08, click)
+  for (const env of [body, click]) {
+    env.connect(v.out)
+    if (echo) env.connect(v.echo)
+  }
+}
+
+/** A soft croak: a short low note that slides down a little, like "rib". */
+function croak(v: Voices, midi: number, t: number, level: number) {
+  const osc = v.ctx.createOscillator()
+  osc.type = 'triangle'
+  osc.frequency.setValueAtTime(hz(midi) * 1.12, t)
+  osc.frequency.exponentialRampToValueAtTime(hz(midi), t + 0.06)
+  const env = envelope(v, t, level, 0.006, 0.14)
+  osc.connect(env)
+  env.connect(v.out)
+  osc.start(t)
+  osc.stop(t + 0.2)
+}
+
+/** A drop of water: a tiny sine that slides quickly up. */
+function plip(v: Voices, midi: number, t: number, level: number) {
+  const osc = v.ctx.createOscillator()
+  osc.type = 'sine'
+  osc.frequency.setValueAtTime(hz(midi) * 0.8, t)
+  osc.frequency.exponentialRampToValueAtTime(hz(midi) * 1.3, t + 0.06)
+  const env = envelope(v, t, level, 0.002, 0.1)
+  osc.connect(env)
+  env.connect(v.out)
+  osc.start(t)
+  osc.stop(t + 0.15)
+}
+
+const FROG_PROGRESSION: Chord[] = ['C', 'C', 'F', 'G']
+const FROG_TUNE_A = [
+  [67, R, 72, R, 67, R, R, R],
+  [64, R, 69, R, 72, R, R, R],
+  [69, R, 65, R, 72, R, R, R],
+  [71, R, 67, R, 74, R, R, R],
+]
+const FROG_TUNE_B = [
+  [72, R, R, 79, R, R, 76, R],
+  [72, R, R, 76, R, R, 79, R],
+  [77, R, R, 72, R, R, 81, R],
+  [79, R, R, 74, R, 71, R, R],
+]
+const FROG_TEMPO = 168
+const frog: Song = {
+  eighthsPerMinute: FROG_TEMPO,
+  progression: FROG_PROGRESSION,
+  step(v, step, t) {
+    const bar = Math.floor(step / 8)
+    const beat = step % 8
+    const chord = CHORDS[chordAt(frog, step)]
+    // Rib-bit, rib-bit: two quick croaks on each half of the bar.
+    if (beat === 0 || beat === 4) croak(v, chord[0], t, 0.13)
+    if (beat === 1 || beat === 5) croak(v, chord[0] + (beat === 1 ? 0 : 7), t, 0.09)
+    const tune = Math.floor(step / 32) % 2 === 0 ? FROG_TUNE_A : FROG_TUNE_B
+    const note = tune[bar % tune.length]?.[beat]
+    if (note != null) kalimba(v, note, t, 0.12, beat === 0)
+    else if (beat === 2 || beat === 6) kalimba(v, chord[beat === 2 ? 1 : 2], t, 0.04)
+    if (beat === 7 && Math.random() < 0.4) plip(v, pick([chord[2], chord[3]]) + 24, t, 0.03)
+  },
+  jingle(v, t, eighth) {
+    // Jump, jump up to D – and plop down a step into the C, with a drop of water.
+    croak(v, 48, t, 0.1)
+    kalimba(v, 67, t, 0.15)
+    kalimba(v, 72, t + eighth, 0.16)
+    kalimba(v, 74, t + 2 * eighth, 0.18)
+    kalimba(v, 72, t + 3 * eighth, 0.2, true)
+    plip(v, 96, t + 3 * eighth, 0.04)
+    return 3
+  },
+}
+
 export const SONGS: Record<Animal, Song> = {
   owl: spieluhr,
   squirrel: marimbaSong,
@@ -707,4 +850,6 @@ export const SONGS: Record<Animal, Song> = {
   hedgehog,
   rabbit,
   koala,
+  deer,
+  frog,
 }

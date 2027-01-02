@@ -55,6 +55,10 @@ const CHEER: Record<
     lightAt: 1.8,
     extras: <KoalaHappyEyes />,
   },
+  // Crouches, then one long, light leap, leaning into it, and lands softly.
+  deer: { cheer: 'animate-cheer-deer', origin: 'origin-bottom', seconds: 1.8, lightAt: 1.5 },
+  // Two big springy jumps, squashing flat on each landing.
+  frog: { cheer: 'animate-cheer-frog', origin: 'origin-bottom', seconds: 1.7, lightAt: 1.8 },
 }
 
 /** When the animal starts its move, after the clearing has grown in. */

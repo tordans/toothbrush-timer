@@ -8,6 +8,8 @@ export const ANIMAL_NAMES: Record<AnimalId, string> = {
   squirrel: 'Eichhörnchen',
   bear: 'Bär',
   koala: 'Koala',
+  deer: 'Reh',
+  frog: 'Frosch',
 }
 
 /** The name with its article, to start a sentence: "Der Fuchs putzt oben rechts." */
@@ -19,6 +21,8 @@ export const ANIMAL_SUBJECTS: Record<AnimalId, string> = {
   squirrel: 'Das Eichhörnchen',
   bear: 'Der Bär',
   koala: 'Der Koala',
+  deer: 'Das Reh',
+  frog: 'Der Frosch',
 }
 
 type Props = {
@@ -47,7 +51,7 @@ const INK = '#2b2118'
 
 function Eyes({ animal }: { animal: AnimalId }) {
   const y = EYE_Y[animal]
-  const dx = animal === 'owl' ? 12 : 9
+  const dx = animal === 'owl' ? 12 : animal === 'frog' ? 13 : 9
   if (animal === 'owl') {
     return (
       <g>
@@ -84,6 +88,8 @@ const EYE_Y: Record<AnimalId, number> = {
   squirrel: 42,
   bear: 40,
   koala: 39,
+  deer: 44,
+  frog: 33,
 }
 
 function Smile({ y, w = 4 }: { y: number; w?: number }) {
@@ -107,6 +113,8 @@ const MOUTH: Record<AnimalId, { x: number; y: number; paw: string }> = {
   squirrel: { x: 46, y: 55, paw: '#8e4322' },
   bear: { x: 50, y: 55, paw: '#6f462d' },
   koala: { x: 50, y: 59, paw: '#5f646a' },
+  deer: { x: 50, y: 60, paw: '#8a5a36' },
+  frog: { x: 50, y: 52, paw: '#5e9a42' },
 }
 
 function Toothbrush({ animal, jaw }: { animal: AnimalId; jaw: 'top' | 'bottom' }) {
@@ -293,6 +301,60 @@ const ANIMAL_ART: Record<AnimalId, React.ReactNode> = {
       <Smile y={59} w={3} />
       <ellipse cx="38" cy="93" rx="8" ry="4" fill="#5f646a" />
       <ellipse cx="62" cy="93" rx="8" ry="4" fill="#5f646a" />
+    </g>
+  ),
+  deer: (
+    <g>
+      {/* short white tail */}
+      <ellipse cx="73" cy="80" rx="5" ry="6" fill="#fbeedd" transform="rotate(25 73 80)" />
+      <ellipse cx="50" cy="77" rx="21" ry="17" fill="#d4a06a" />
+      <ellipse cx="50" cy="82" rx="10" ry="10" fill="#fbeedd" />
+      {/* the fawn's white spots */}
+      {[
+        [33, 70],
+        [38, 64],
+        [63, 64],
+        [67, 71],
+        [62, 78],
+      ].map(([cx, cy]) => (
+        <circle key={`${cx}-${cy}`} cx={cx} cy={cy} r="2.3" fill="#fbeedd" />
+      ))}
+      {/* long ears to the sides, like two leaves */}
+      <ellipse cx="25" cy="34" rx="13" ry="6" fill="#c8915b" transform="rotate(-28 25 34)" />
+      <ellipse cx="75" cy="34" rx="13" ry="6" fill="#c8915b" transform="rotate(28 75 34)" />
+      <ellipse cx="26" cy="34" rx="8" ry="3" fill="#f3c9a8" transform="rotate(-28 26 34)" />
+      <ellipse cx="74" cy="34" rx="8" ry="3" fill="#f3c9a8" transform="rotate(28 74 34)" />
+      <ellipse cx="50" cy="47" rx="20" ry="18" fill="#ddab75" />
+      <ellipse cx="50" cy="58" rx="9" ry="7" fill="#fbeedd" />
+      <ellipse cx="50" cy="55" rx="3.4" ry="2.6" fill="#2b2118" />
+      <Smile y={60} w={3} />
+      {/* slim front legs with small hooves */}
+      <rect x="39" y="80" width="6" height="13" rx="3" fill="#c8915b" />
+      <rect x="55" y="80" width="6" height="13" rx="3" fill="#c8915b" />
+      <ellipse cx="42" cy="93" rx="5" ry="3" fill="#6b4527" />
+      <ellipse cx="58" cy="93" rx="5" ry="3" fill="#6b4527" />
+    </g>
+  ),
+  frog: (
+    <g>
+      {/* folded back legs and webbed feet */}
+      <ellipse cx="25" cy="80" rx="13" ry="11" fill="#6aab4c" />
+      <ellipse cx="75" cy="80" rx="13" ry="11" fill="#6aab4c" />
+      <ellipse cx="17" cy="92" rx="9" ry="3.5" fill="#5e9a42" />
+      <ellipse cx="83" cy="92" rx="9" ry="3.5" fill="#5e9a42" />
+      <ellipse cx="50" cy="73" rx="22" ry="20" fill="#7dbb5a" />
+      <ellipse cx="50" cy="79" rx="13" ry="13" fill="#e6f2c4" />
+      {/* a wide head with the eyes on two bumps on top */}
+      <ellipse cx="50" cy="46" rx="30" ry="16" fill="#7dbb5a" />
+      <circle cx="37" cy="33" r="10" fill="#7dbb5a" />
+      <circle cx="63" cy="33" r="10" fill="#7dbb5a" />
+      <circle cx="37" cy="33" r="6" fill="#f4f8e6" />
+      <circle cx="63" cy="33" r="6" fill="#f4f8e6" />
+      <circle cx="46.5" cy="45" r="1.1" fill="#2b2118" />
+      <circle cx="53.5" cy="45" r="1.1" fill="#2b2118" />
+      <Smile y={50} w={9} />
+      <ellipse cx="41" cy="93" rx="6" ry="3" fill="#5e9a42" />
+      <ellipse cx="59" cy="93" rx="6" ry="3" fill="#5e9a42" />
     </g>
   ),
 }

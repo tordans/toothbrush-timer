@@ -49,7 +49,7 @@ export function ParentGateDialog({ onPass, onClose }: { onPass: () => void; onCl
         <p className="border-t-2 border-bark-100 pt-4 text-lg font-bold text-bark-900 sm:text-xl">
           {question.text}
         </p>
-        <div className="grid grid-cols-4 gap-2 sm:grid-cols-7">
+        <div className="grid grid-cols-5 gap-2 sm:grid-cols-9">
           {animals.map((animal, index) => (
             <button
               key={animal}
